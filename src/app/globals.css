@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+/*
+ * The Studio R — Home Interiors
+ * Navy-blue & white architectural editorial identity.
+ */
+@theme {
+  /* Brand palette — taken from THE STUDIO R logo */
+  --color-navy: #08295b; /* Navy */
+  --color-navy-deep: #061c40; /* Deep Navy */
+  --color-navy-hover: #0b3575; /* interactive step between Navy and its lighter tints */
+  --color-navy-tint: #eef2f7; /* Light Blue Grey */
+
+  /* Neutrals & surfaces */
+  --color-white: #ffffff; /* White */
+  --color-grey-light: #f4f5f7; /* Soft Grey */
+  --color-soft-grey: #f4f5f7; /* alias */
+  --color-blue-grey: #eef2f7; /* alias */
+  --color-grey-border: #e1e7f0; /* hairlines, tinted toward the brand navy */
+  --color-text: #24344f; /* body copy: navy-grey for warmth against white */
+  --color-muted: #5a6a85; /* secondary copy */
+  --color-slate-light: #c8d3e5; /* secondary copy on navy backgrounds */
+
+  --font-serif: var(--font-dm-serif), "DM Serif Display", Georgia, serif;
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --ease-architect: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--color-white);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: clamp(0.95rem, 0.2vw + 0.9rem, 1.025rem);
+    line-height: 1.7;
+    letter-spacing: -0.008em;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-navy-deep);
+  }
+  ::selection {
+    background: var(--color-navy);
+    color: var(--color-white);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 82rem;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* Editorial section label: restrained tracking, sentence/title case friendly. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: -0.024em;
+}
+
+@utility type-xl {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.024em;
+  font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+  text-wrap: balance;
+}
+
+@utility type-lg {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  font-size: clamp(1.85rem, 3.4vw, 3rem);
+  text-wrap: balance;
+}
+
+@utility type-md {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.014em;
+  font-size: clamp(1.4rem, 2.15vw, 2.05rem);
+  text-wrap: balance;
+}
+
+@utility type-sm {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.008em;
+  font-size: clamp(1.15rem, 1.45vw, 1.45rem);
+}
+
+@utility lede {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(1rem, 0.75vw + 0.78rem, 1.125rem);
+  line-height: 1.72;
+}
+
+@utility grade {
+  filter: contrast(1.02) saturate(0.97);
+}
+
+@utility blueprint-grid {
+  background-image:
+    linear-gradient(rgba(8, 41, 91, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8, 41, 91, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@utility card {
+  background: var(--color-white);
+  border: 1px solid var(--color-grey-border);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px -30px rgba(6, 28, 64, 0.18);
+}
+
+/* SplitText line masks */
+.split-line {
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
