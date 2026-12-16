@@ -9,12 +9,29 @@ import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, ClipFrame, EditorialLink } from "@/components/home/EditorialPrimitives";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import { DEFAULT_HOME_CONTENT, type InsightsContent } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
-export function HomeInsights() {
+export function HomeInsights({
+  content = DEFAULT_HOME_CONTENT.insights,
+}: {
+  content?: InsightsContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [mobileActive, setMobileActive] = useState(0);
-  const [featured, ...supporting] = insights;
+  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
+  const displayInsights = insights.map((post) => {
+    const override = itemsBySlug.get(post.slug);
+    return override
+      ? {
+          ...post,
+          title: override.title,
+          excerpt: override.excerpt,
+          image: override.image,
+        }
+      : post;
+  });
+  const [featured, ...supporting] = displayInsights;
 
   useGSAP(
     () => {
@@ -59,8 +76,14 @@ export function HomeInsights() {
               className="mt-6 font-serif text-[clamp(2rem,3.9vw,3.45rem)] leading-[1.03] font-normal tracking-[-0.015em] text-navy-deep"
             >
               <span id="insights-heading">
-                Perspective from{" "}
-                <span className="italic font-normal text-navy">the Studio.</span>
+                {content.heading === DEFAULT_HOME_CONTENT.insights.heading ? (
+                  <>
+                    Perspective from{" "}
+                    <span className="italic font-normal text-navy">the Studio.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
           </div>
@@ -74,16 +97,20 @@ export function HomeInsights() {
           {/* Lead Featured Article */}
           <article className="group lg:col-span-7">
             <Link href={`/insights/${featured.slug}`} data-cursor="Read" className="block">
-              <ClipFrame
-                src={featured.image}
-                alt={featured.title}
-                className="aspect-[16/10] w-full"
-                imgClassName="transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
-                from="bottom"
-                parallax={10}
-                sizes="(min-width: 1024px) 56vw, 100vw"
-                badge="Featured Essay"
-              />
+              {featured.image ? (
+                <ClipFrame
+                  src={featured.image}
+                  alt={featured.title}
+                  className="aspect-[16/10] w-full"
+                  imgClassName="transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
+                  from="bottom"
+                  parallax={10}
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  badge="Featured Essay"
+                />
+              ) : (
+                <div className="aspect-[16/10] w-full rounded-2xl bg-white" />
+              )}
 
               <div data-insight-fade className="mt-7">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-muted">
@@ -126,15 +153,19 @@ export function HomeInsights() {
                   className="grid items-start gap-6 sm:grid-cols-12"
                 >
                   <div className="sm:col-span-5">
-                    <ClipFrame
-                      src={post.image}
-                      alt={post.title}
-                      className="aspect-[4/3] w-full"
-                      imgClassName="transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
-                      from={idx % 2 === 0 ? "right" : "left"}
-                      parallax={6}
-                      sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 100vw"
-                    />
+                    {post.image ? (
+                      <ClipFrame
+                        src={post.image}
+                        alt={post.title}
+                        className="aspect-[4/3] w-full"
+                        imgClassName="transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
+                        from={idx % 2 === 0 ? "right" : "left"}
+                        parallax={6}
+                        sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 100vw"
+                      />
+                    ) : (
+                      <div className="aspect-[4/3] w-full rounded-2xl bg-white" />
+                    )}
                   </div>
 
                   <div data-insight-fade className="flex flex-col sm:col-span-7">
@@ -166,7 +197,7 @@ export function HomeInsights() {
                 Studio Journal
               </p>
               <p className="mt-2 font-serif text-xl leading-snug text-navy-deep">
-                Essays on spatial proportion, material honesty, and practical joinery for Indian residences.
+                {content.journalDescription}
               </p>
             </div>
           </div>
@@ -177,15 +208,15 @@ export function HomeInsights() {
       <div className="mt-10 lg:hidden">
         <MobileSnapSlider
           label="Studio insights"
-          count={insights.length}
+          count={displayInsights.length}
           tone="light"
-          nextLabels={insights.map((p) => p.title)}
+          nextLabels={displayInsights.map((p) => p.title)}
           swipeCue="Swipe articles"
           continuous
           speed={34}
           onActiveChange={setMobileActive}
         >
-          {insights.map((post, idx) => {
+          {displayInsights.map((post, idx) => {
             const isActive = idx === mobileActive;
             return (
               <article
@@ -197,16 +228,18 @@ export function HomeInsights() {
               >
                 <Link href={`/insights/${post.slug}`} className="group flex h-full flex-col">
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-grey-light">
-                    <Image
-                      src={post.image}
-                      alt={post.title}
-                      fill
-                      sizes="86vw"
-                      className={cn(
-                        "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                        isActive ? "scale-100" : "scale-[1.04]",
-                      )}
-                    />
+                    {post.image && (
+                      <Image
+                        src={post.image}
+                        alt={post.title}
+                        fill
+                        sizes="86vw"
+                        className={cn(
+                          "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                          isActive ? "scale-100" : "scale-[1.04]",
+                        )}
+                      />
+                    )}
                     {idx === 0 && (
                       <span className="absolute bottom-3 left-3 rounded-lg border border-white/25 bg-navy-deep/85 px-2.5 py-1 text-[0.68rem] font-medium text-white backdrop-blur-sm">
                         Featured Essay

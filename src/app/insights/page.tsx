@@ -4,15 +4,16 @@ import { PageHero } from "@/components/layout/PageHero";
 import { InsightCard } from "@/components/home/Insights";
 import { InsightsMobileGallery } from "@/components/insights/InsightsMobileGallery";
 import { FinalCTA } from "@/components/home/FinalCTA";
-import { insights } from "@/data/content";
+import { getInsightsContent } from "@/lib/insights-content-server";
 
 export const metadata: Metadata = {
   title: "Insights",
   description: "Interior design articles, materials & finishes, and practical home interior tips from The Studio R.",
 };
 
-export default function InsightsPage() {
-  const [lead, ...rest] = insights;
+export default async function InsightsPage() {
+  const insightsList = await getInsightsContent();
+  const [lead, ...rest] = insightsList;
   return (
     <div data-editorial-root>
       <EditorialCursor />
@@ -29,7 +30,7 @@ export default function InsightsPage() {
         crumbs={[{ label: "Insights" }]}
       />
       <section className="bg-grey-light pt-8 pb-24 lg:pb-36">
-        <InsightsMobileGallery />
+        <InsightsMobileGallery insights={insightsList} />
         <div className="wrap hidden md:block">
           {lead && <InsightCard post={lead} large />}
           {rest.length > 0 && (

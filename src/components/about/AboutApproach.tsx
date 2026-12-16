@@ -3,19 +3,26 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { APPROACH_STAGES } from "@/data/about";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useLenis } from "@/components/animations/SmoothScroll";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, ClipFrame } from "@/components/home/EditorialPrimitives";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import {
+  DEFAULT_ABOUT_CONTENT,
+  type AboutApproachContent,
+} from "@/lib/about-content";
 import { cn } from "@/lib/utils";
 
 /**
  * Chapter 03 — Interior Design Approach & Process Continuum.
  */
-export function AboutApproach() {
+export function AboutApproach({
+  content = DEFAULT_ABOUT_CONTENT.approach,
+}: {
+  content?: AboutApproachContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinWrapperRef = useRef<HTMLDivElement>(null);
   const progressRailRef = useRef<HTMLDivElement>(null);
@@ -27,8 +34,9 @@ export function AboutApproach() {
   const reducedMotion = useReducedMotion();
   const lenis = useLenis();
 
-  const total = APPROACH_STAGES.length;
-  const activeStage = APPROACH_STAGES[activeIdx] ?? APPROACH_STAGES[0];
+  const stages = content.stages;
+  const total = stages.length;
+  const activeStage = stages[activeIdx] ?? stages[0];
 
   useGSAP(
     () => {
@@ -117,9 +125,7 @@ export function AboutApproach() {
                 as="h2"
                 className="mt-5 font-serif text-[clamp(2.25rem,4.4vw,3.85rem)] leading-[1.02] font-normal text-white"
               >
-                <span id="approach-heading">
-                  One Studio. Five Interlocking Stages.
-                </span>
+                <span id="approach-heading">{content.heading}</span>
               </RevealText>
             </div>
 
@@ -148,7 +154,7 @@ export function AboutApproach() {
                 </div>
 
                 <ol className="space-y-2">
-                  {APPROACH_STAGES.map((stage, idx) => {
+                  {stages.map((stage, idx) => {
                     const isActive = idx === activeIdx;
                     const isPassed = idx < activeIdx;
                     return (
@@ -229,7 +235,7 @@ export function AboutApproach() {
                     className="absolute inset-0"
                   >
                     <Image
-                      src={activeStage.primaryImage}
+                      src={activeStage.primaryImage || "/images/massing-model.png"}
                       alt={activeStage.primaryAlt}
                       fill
                       sizes="46vw"
@@ -252,7 +258,7 @@ export function AboutApproach() {
                       className="absolute inset-0"
                     >
                       <Image
-                        src={activeStage.secondaryImage}
+                        src={activeStage.secondaryImage || "/images/landscape-court.png"}
                         alt={activeStage.secondaryAlt}
                         fill
                         sizes="22vw"
@@ -293,12 +299,12 @@ export function AboutApproach() {
           <div className="border-b border-white/15 pb-8">
             <ChapterEyebrow index="03" label="Approach & Process" tone="light" />
             <h2 className="mt-5 font-serif text-[clamp(2.25rem,7vw,3.4rem)] leading-[1.04] font-normal text-white">
-              One Studio. Five Interlocking Stages.
+              {content.heading}
             </h2>
           </div>
 
           <div className="mt-14 space-y-20">
-            {APPROACH_STAGES.map((stage, idx) => (
+            {stages.map((stage, idx) => (
               <article
                 key={stage.number}
                 className="grid gap-8 border-b border-white/15 pb-16 last:border-b-0 last:pb-0 md:grid-cols-12 md:items-center"
@@ -339,7 +345,7 @@ export function AboutApproach() {
             <div className="border-b border-white/15 pb-7">
               <ChapterEyebrow index="03" label="Approach & Process" tone="light" />
               <h2 className="mt-5 font-serif text-[clamp(2.1rem,7.5vw,2.9rem)] leading-[1.05] font-normal text-white">
-                One Studio. Five Interlocking Stages.
+                {content.heading}
               </h2>
             </div>
           </div>
@@ -348,12 +354,12 @@ export function AboutApproach() {
             label="Interior design approach"
             count={total}
             tone="dark"
-            nextLabels={APPROACH_STAGES.map((s) => s.discipline)}
+            nextLabels={stages.map((s) => s.discipline)}
             swipeCue="Swipe stages"
             onActiveChange={setMobileActive}
             className="mt-8"
           >
-            {APPROACH_STAGES.map((stage, idx) => {
+            {stages.map((stage, idx) => {
               const isActive = idx === mobileActive;
               return (
                 <article

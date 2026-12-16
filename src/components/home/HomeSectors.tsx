@@ -9,6 +9,7 @@ import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, ClipFrame, EditorialLink } from "@/components/home/EditorialPrimitives";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import { DEFAULT_HOME_CONTENT, type SectorsContent } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,9 +58,25 @@ const SECTOR_LAYOUT = [
   },
 ];
 
-export function HomeSectors() {
+export function HomeSectors({
+  content = DEFAULT_HOME_CONTENT.sectors,
+}: {
+  content?: SectorsContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [mobileActive, setMobileActive] = useState(0);
+  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
+  const displaySectors = sectors.map((sector) => {
+    const override = itemsBySlug.get(sector.slug);
+    return override
+      ? {
+          ...sector,
+          title: override.title,
+          tagline: override.tagline,
+          image: override.image,
+        }
+      : sector;
+  });
 
   useGSAP(
     () => {
@@ -102,8 +119,14 @@ export function HomeSectors() {
               className="mt-6 font-serif text-[clamp(2rem,3.9vw,3.45rem)] leading-[1.03] font-normal tracking-[-0.015em] text-navy-deep"
             >
               <span id="sectors-heading">
-                Featured Interior{" "}
-                <span className="italic font-normal text-navy">Typologies.</span>
+                {content.heading === DEFAULT_HOME_CONTENT.sectors.heading ? (
+                  <>
+                    Featured Interior{" "}
+                    <span className="italic font-normal text-navy">Typologies.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
           </div>
@@ -114,7 +137,7 @@ export function HomeSectors() {
 
         {/* Desktop & Tablet Asymmetric Editorial Composition */}
         <div className="mt-14 hidden gap-x-8 gap-y-16 md:grid md:grid-cols-2 lg:mt-20 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-20">
-          {sectors.map((sector, idx) => {
+          {displaySectors.map((sector, idx) => {
             const layout = SECTOR_LAYOUT[idx % SECTOR_LAYOUT.length];
             const indexNum = String(idx + 1).padStart(2, "0");
 
@@ -125,15 +148,19 @@ export function HomeSectors() {
               >
                 <Link href={`/sectors/${sector.slug}`} data-cursor="Explore" className="block">
                   <div className="relative overflow-hidden rounded-2xl">
-                    <ClipFrame
-                      src={sector.image}
-                      alt={`${sector.title} — ${sector.tagline}`}
-                      className={cn(layout.aspectClass, "w-full")}
-                      imgClassName="transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]"
-                      from={layout.from}
-                      parallax={layout.parallax}
-                      sizes={layout.sizes}
-                    />
+                    {sector.image ? (
+                      <ClipFrame
+                        src={sector.image}
+                        alt={`${sector.title} — ${sector.tagline}`}
+                        className={cn(layout.aspectClass, "w-full")}
+                        imgClassName="transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]"
+                        from={layout.from}
+                        parallax={layout.parallax}
+                        sizes={layout.sizes}
+                      />
+                    ) : (
+                      <div className={cn(layout.aspectClass, "w-full bg-white")} />
+                    )}
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-3 rounded-xl border border-white/0 transition-colors duration-500 group-hover:border-white/50"
@@ -177,15 +204,15 @@ export function HomeSectors() {
       <div className="mt-10 md:hidden">
         <MobileSnapSlider
           label="Interior sectors"
-          count={sectors.length}
+          count={displaySectors.length}
           tone="light"
-          nextLabels={sectors.map((s) => s.title)}
+          nextLabels={displaySectors.map((s) => s.title)}
           swipeCue="Swipe spaces"
           continuous
           speed={36}
           onActiveChange={setMobileActive}
         >
-          {sectors.map((sector, idx) => {
+          {displaySectors.map((sector, idx) => {
             const indexNum = String(idx + 1).padStart(2, "0");
             const isActive = idx === mobileActive;
 
@@ -199,16 +226,18 @@ export function HomeSectors() {
               >
                 <Link href={`/sectors/${sector.slug}`} className="group block">
                   <div className="relative aspect-[4/4] w-full overflow-hidden rounded-2xl bg-white">
-                    <Image
-                      src={sector.image}
-                      alt={sector.title}
-                      fill
-                      sizes="88vw"
-                      className={cn(
-                        "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                        isActive ? "scale-100" : "scale-[1.04]",
-                      )}
-                    />
+                    {sector.image && (
+                      <Image
+                        src={sector.image}
+                        alt={sector.title}
+                        fill
+                        sizes="88vw"
+                        className={cn(
+                          "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                          isActive ? "scale-100" : "scale-[1.04]",
+                        )}
+                      />
+                    )}
                   </div>
 
                   <div className="mt-4 flex items-start justify-between gap-4 border-t border-grey-border pt-4">

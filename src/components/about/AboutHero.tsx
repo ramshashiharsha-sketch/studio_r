@@ -6,11 +6,17 @@ import { useRef } from "react";
 import { ArrowDown, ChevronRight } from "lucide-react";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { ChapterEyebrow } from "@/components/home/EditorialPrimitives";
+import { DEFAULT_ABOUT_CONTENT, type AboutHeroContent } from "@/lib/about-content";
 
 /**
  * Chapter 01 — Opening Statement.
  */
-export function AboutHero() {
+export function AboutHero({
+  content = DEFAULT_ABOUT_CONTENT.hero,
+}: {
+  content?: AboutHeroContent;
+}) {
+  const headingLines = content.heading.split("\n").filter(Boolean);
   const sectionRef = useRef<HTMLElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const insetPlateRef = useRef<HTMLDivElement>(null);
@@ -156,15 +162,17 @@ export function AboutHero() {
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div ref={backdropRef} className="absolute inset-[-6%] will-change-transform">
-          <Image
-            src="/images/hero-villa-dusk.png"
-            alt="Cantilevered concrete and glass residence at dusk — visualisation"
-            fill
-            preload
-            fetchPriority="high"
-            sizes="100vw"
-            className="object-cover opacity-50"
-          />
+          {content.backdropPhoto && (
+            <Image
+              src={content.backdropPhoto}
+              alt="Cantilevered concrete and glass residence at dusk — visualisation"
+              fill
+              preload
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover opacity-50"
+            />
+          )}
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/80 to-navy-deep/35" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-navy-deep/75 to-transparent" />
@@ -200,7 +208,7 @@ export function AboutHero() {
               data-hero-fade
               className="mb-6 font-mono text-xs font-semibold tracking-[0.08em] text-slate-light"
             >
-              The Studio R — Home Interiors
+              {content.eyebrow}
             </p>
 
             <h1
@@ -208,13 +216,22 @@ export function AboutHero() {
               id="about-opening-title"
               className="[.js_&]:invisible font-serif text-[clamp(2.45rem,5.8vw,5.1rem)] leading-[0.97] font-normal tracking-[-0.022em] text-white"
             >
-              <span className="block">Quiet Luxury.</span>
-              <span className="block">Crafted Around</span>
-              <span className="block italic font-normal text-slate-light">How You Live.</span>
+              {headingLines.map((line, idx) => (
+                <span
+                  key={`${line}-${idx}`}
+                  className={
+                    idx === headingLines.length - 1
+                      ? "block italic font-normal text-slate-light"
+                      : "block"
+                  }
+                >
+                  {line}
+                </span>
+              ))}
             </h1>
 
             <p data-hero-fade className="lede mt-8 max-w-xl text-white/88">
-              The Studio R brings spatial planning, interior architecture, modular kitchens, bespoke wardrobes, and site execution together inside one practice — shaping serene homes across India.
+              {content.description}
             </p>
           </div>
 
@@ -224,20 +241,22 @@ export function AboutHero() {
               className="relative overflow-hidden rounded-2xl border border-white/20 bg-navy will-change-transform"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden">
-                <Image
-                  src="/images/stair-light.png"
-                  alt="Daylit architectural staircase and concrete threshold — visualisation"
-                  fill
-                  sizes="24vw"
-                  className="grade object-cover"
-                />
+                {content.insetPhoto && (
+                  <Image
+                    src={content.insetPhoto}
+                    alt="Daylit architectural staircase and concrete threshold — visualisation"
+                    fill
+                    sizes="24vw"
+                    className="grade object-cover"
+                  />
+                )}
               </div>
               <div className="border-t border-white/15 bg-navy-deep/95 px-4 py-3.5">
                 <p className="font-mono text-[0.7rem] font-semibold text-slate-light">
-                  One Vision · Refined Craft
+                  {content.insetKicker}
                 </p>
                 <p className="mt-1 font-serif text-base text-white">
-                  Concept to handover, unified.
+                  {content.insetCaption}
                 </p>
               </div>
             </div>

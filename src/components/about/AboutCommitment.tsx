@@ -5,22 +5,29 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { COMMITMENT_PILLARS } from "@/data/about";
 import { services } from "@/data/services";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
+import {
+  DEFAULT_ABOUT_CONTENT,
+  type AboutCommitmentContent,
+} from "@/lib/about-content";
 import { cn } from "@/lib/utils";
 
 /**
  * Chapter 04 — Craftsmanship & Execution Commitment.
  */
-export function AboutCommitment() {
-  const [activeId, setActiveId] = useState(COMMITMENT_PILLARS[0].id);
+export function AboutCommitment({
+  content = DEFAULT_ABOUT_CONTENT.commitment,
+}: {
+  content?: AboutCommitmentContent;
+}) {
+  const pillars = content.pillars;
+  const [activeId, setActiveId] = useState(pillars[0]?.id ?? "materiality");
   const reducedMotion = useReducedMotion();
 
-  const activePillar =
-    COMMITMENT_PILLARS.find((p) => p.id === activeId) ?? COMMITMENT_PILLARS[0];
+  const activePillar = pillars.find((p) => p.id === activeId) ?? pillars[0];
 
   return (
     <section aria-labelledby="commitment-heading" className="relative bg-white text-text">
@@ -39,17 +46,23 @@ export function AboutCommitment() {
               className="font-serif text-[clamp(2.3rem,4.6vw,4.15rem)] leading-[1.01] font-normal tracking-[-0.018em] text-navy-deep"
             >
               <span id="commitment-heading">
-                Quality Is Decided Long Before{" "}
-                <span className="italic font-normal text-navy">Handover.</span>
+                {content.heading === DEFAULT_ABOUT_CONTENT.commitment.heading ? (
+                  <>
+                    Quality Is Decided Long Before{" "}
+                    <span className="italic font-normal text-navy">Handover.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
 
             <p className="mt-6 max-w-md text-[0.98rem] leading-relaxed text-muted">
-              A great interior design concept only succeeds when joinery, lighting, stone, and upholstery are executed faithfully. We sample materials on site and inspect tolerances throughout fabrication.
+              {content.description}
             </p>
 
             <div className="mt-12 divide-y divide-grey-border border-y border-grey-border">
-              {COMMITMENT_PILLARS.map((pillar) => {
+              {pillars.map((pillar) => {
                 const isActive = pillar.id === activePillar.id;
                 return (
                   <button
@@ -121,13 +134,15 @@ export function AboutCommitment() {
                     transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0"
                   >
-                    <Image
-                      src={activePillar.image}
-                      alt={activePillar.alt}
-                      fill
-                      sizes="(min-width: 1024px) 46vw, 100vw"
-                      className="grade object-cover"
-                    />
+                    {activePillar.image && (
+                      <Image
+                        src={activePillar.image}
+                        alt={activePillar.alt}
+                        fill
+                        sizes="(min-width: 1024px) 46vw, 100vw"
+                        className="grade object-cover"
+                      />
+                    )}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -145,7 +160,7 @@ export function AboutCommitment() {
               role="group"
               aria-label="Material detail plates"
             >
-              {COMMITMENT_PILLARS.map((pillar) => {
+              {pillars.map((pillar) => {
                 const isActive = pillar.id === activePillar.id;
                 return (
                   <button
@@ -184,13 +199,13 @@ export function AboutCommitment() {
           <div className="grid gap-14 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5">
               <span className="font-mono text-xs font-semibold text-navy">
-                How We Work With Craftsmen
+                {content.specialistKicker}
               </span>
               <h3 className="mt-5 font-serif text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.06] font-normal text-navy-deep">
-                Our designers lead. Specialists deliver to spec.
+                {content.specialistHeading}
               </h3>
               <p className="mt-6 text-[0.98rem] leading-relaxed text-muted">
-                The Studio R leads interior architecture, spatial layouts, material specification, and site supervision. For specialist execution — modular kitchens, wardrobes, natural stonework, lighting, and upholstery — we coordinate vetted artisans under our quality standards.
+                {content.specialistDescription}
               </p>
 
               <div className="mt-10 flex flex-wrap items-center gap-8">

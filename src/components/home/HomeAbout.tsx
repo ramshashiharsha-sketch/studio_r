@@ -6,7 +6,7 @@ import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { RevealText } from "@/components/animations/RevealText";
 import { DrawLines } from "@/components/animations/DrawLines";
 import { ChapterEyebrow, ClipFrame, EditorialLink } from "@/components/home/EditorialPrimitives";
-import { PHILOSOPHY_CONVICTIONS } from "@/data/about";
+import { DEFAULT_HOME_CONTENT, type AboutContent } from "@/lib/home-content";
 
 const PILLARS = [
   { value: "06", label: "Core interior disciplines" },
@@ -14,9 +14,11 @@ const PILLARS = [
   { value: "01", label: "Single accountable team" },
 ];
 
-export function HomeAbout() {
+export function HomeAbout({ content = DEFAULT_HOME_CONTENT.about }: { content?: AboutContent }) {
   const sectionRef = useRef<HTMLElement>(null);
   const insetRef = useRef<HTMLDivElement>(null);
+  const [aboutLine1, ...aboutRest] = content.heading.split("\n");
+  const aboutLine2 = aboutRest.join(" ").trim();
 
   useGSAP(
     () => {
@@ -97,11 +99,13 @@ export function HomeAbout() {
             className="font-serif text-[clamp(2.15rem,4.7vw,4.15rem)] leading-[1.01] font-normal tracking-[-0.02em] text-navy-deep"
           >
             <span id="about-heading" className="block">
-              More Than Decoration.
+              {aboutLine1}
             </span>
-            <span className="mt-1 block italic font-normal text-navy">
-              Architectural Calm Inside Every Room.
-            </span>
+            {aboutLine2 && (
+              <span className="mt-1 block italic font-normal text-navy">
+                {aboutLine2}
+              </span>
+            )}
           </RevealText>
         </div>
 
@@ -110,10 +114,10 @@ export function HomeAbout() {
           {/* Left Narrative Column */}
           <div data-about-copy className="flex flex-col lg:col-span-5 lg:pt-4">
             <p data-about-fade className="lede max-w-md text-text">
-              The Studio R — Home Interiors creates thoughtful, enduring residential spaces across India. From spatial planning and architectural lighting to bespoke joinery and final styling, one studio guides the entire home.
+              {content.description}
             </p>
             <p data-about-fade className="mt-5 max-w-md text-[0.98rem] leading-relaxed text-muted">
-              We begin with light, circulation, and honest materials — pairing crisp architectural white, deep navy millwork, veined stone, and warm oak so every room feels composed and deeply personal.
+              {content.secondaryDescription}
             </p>
 
             {/* Studio Structure Datum */}
@@ -144,14 +148,18 @@ export function HomeAbout() {
           {/* Right Asymmetric Dual-Image Composition */}
           <div className="relative lg:col-span-6 lg:col-start-7">
             <div className="relative ml-auto w-full lg:w-[92%]">
-              <ClipFrame
-                src="/images/interior-warm.png"
-                alt="Timber-lined architectural interior living pavilion — visualisation"
-                className="aspect-[4/5] w-full"
-                sizes="(min-width: 1024px) 44vw, 100vw"
-                from="bottom"
-                parallax={12}
-              />
+              {content.primaryPhoto ? (
+                <ClipFrame
+                  src={content.primaryPhoto}
+                  alt="Timber-lined architectural interior living pavilion — visualisation"
+                  className="aspect-[4/5] w-full"
+                  sizes="(min-width: 1024px) 44vw, 100vw"
+                  from="bottom"
+                  parallax={12}
+                />
+              ) : (
+                <div className="aspect-[4/5] w-full rounded-2xl border border-grey-border bg-grey-light" />
+              )}
             </div>
 
             {/* Floating dining room plate with differential parallax */}
@@ -160,20 +168,22 @@ export function HomeAbout() {
               className="relative z-10 mt-6 w-[78%] overflow-hidden rounded-2xl border-4 border-white bg-grey-light shadow-[0_30px_60px_-30px_rgba(8,41,91,0.38)] sm:w-64 md:absolute md:-bottom-12 md:-left-10 md:mt-0 lg:w-72"
             >
               <div className="relative aspect-[4/3] overflow-hidden">
-                <Image
-                  src="/images/stone-detail.png"
-                  alt="Architectural stonework and material junction — visualisation"
-                  fill
-                  sizes="(min-width: 768px) 288px, 78vw"
-                  className="grade object-cover"
-                />
+                {content.secondaryPhoto && (
+                  <Image
+                    src={content.secondaryPhoto}
+                    alt="Architectural stonework and material junction — visualisation"
+                    fill
+                    sizes="(min-width: 768px) 288px, 78vw"
+                    className="grade object-cover"
+                  />
+                )}
               </div>
               <div className="bg-white px-4 py-3.5">
                 <p className="text-[0.72rem] font-semibold tracking-[0.04em] text-navy">
                   One Vision · Refined Craft
                 </p>
                 <p className="mt-0.5 font-serif text-base text-navy-deep">
-                  Composed around daylight and ritual.
+                  {content.floatingCaption}
                 </p>
               </div>
             </div>
@@ -186,11 +196,11 @@ export function HomeAbout() {
             <div className="lg:col-span-4">
               <p className="eyebrow text-navy">Design Philosophy</p>
               <h3 className="type-md mt-3 text-navy-deep">
-                Four convictions behind every residence.
+                {content.philosophyHeading}
               </h3>
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:col-span-8 lg:gap-10">
-              {PHILOSOPHY_CONVICTIONS.map((item) => (
+              {content.convictions.map((item) => (
                 <article
                   key={item.number}
                   className="border-t border-grey-border pt-5 transition-colors hover:border-navy"

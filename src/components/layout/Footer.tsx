@@ -101,7 +101,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/12 pt-6 text-sm text-slate-light sm:flex-row sm:items-center sm:justify-between">
           <p>© The Studio R — Home Interiors.</p>
-          <ul className="flex gap-6">
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {legalNav.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className={linkCls}>
@@ -109,6 +109,14 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/admin/login"
+                className="text-xs text-slate-light/75 transition-colors hover:text-white"
+              >
+                Admin Sign In
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

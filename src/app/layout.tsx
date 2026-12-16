@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { Header } from "@/components/layout/Header";
 import { RouteAware } from "@/components/layout/RouteAware";
+import { PublicBottomChrome } from "@/components/layout/PublicBottomChrome";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Footer } from "@/components/layout/Footer";
 
@@ -54,8 +55,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <RouteAware />
           </Suspense>
           <main id="main">{children}</main>
-          <Footer />
-          <WhatsAppButton />
+          <Suspense
+            fallback={
+              <>
+                <Footer />
+                <WhatsAppButton />
+              </>
+            }
+          >
+            <PublicBottomChrome footer={<Footer />} />
+          </Suspense>
         </SmoothScroll>
       </body>
     </html>

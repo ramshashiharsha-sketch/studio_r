@@ -8,6 +8,7 @@ import { site } from "@/data/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
+import { DEFAULT_HOME_CONTENT, type ContactContent } from "@/lib/home-content";
 import { cn, whatsappLink } from "@/lib/utils";
 
 const SCOPE_OPTIONS = [
@@ -18,7 +19,11 @@ const SCOPE_OPTIONS = [
   "Commercial Interiors",
 ] as const;
 
-export function HomeContact() {
+export function HomeContact({
+  content = DEFAULT_HOME_CONTENT.contact,
+}: {
+  content?: ContactContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const [selectedScope, setSelectedScope] = useState<string>("Complete Home Interiors");
@@ -96,13 +101,15 @@ export function HomeContact() {
       {/* Architectural Interior Backdrop */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div ref={bgRef} className="absolute inset-[-8%] will-change-transform">
-          <Image
-            src="/images/tower-dusk.png"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover opacity-[0.12]"
-          />
+          {content.photo && (
+            <Image
+              src={content.photo}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover opacity-[0.12]"
+            />
+          )}
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-white via-white/85 to-white" />
         <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/70 to-navy-tint/80" />
@@ -121,13 +128,19 @@ export function HomeContact() {
               className="font-serif text-[clamp(2.2rem,4.7vw,4.25rem)] leading-[1.0] font-normal tracking-[-0.02em] text-navy-deep"
             >
               <span id="contact-heading">
-                Let&apos;s Shape a Home{" "}
-                <span className="italic font-normal text-navy">Worth Living In.</span>
+                {content.heading === DEFAULT_HOME_CONTENT.contact.heading ? (
+                  <>
+                    Let&apos;s Shape a Home{" "}
+                    <span className="italic font-normal text-navy">Worth Living In.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
 
             <p data-contact-fade className="lede mt-7 max-w-xl text-muted">
-              Share your floor plan, home location, and timeline. Our interior design team responds with clear next steps — whether for a complete residence or a focused kitchen, wardrobe, or living room transformation.
+              {content.description}
             </p>
 
             <div data-contact-fade className="mt-10 flex flex-wrap items-center gap-8">

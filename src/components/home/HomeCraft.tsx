@@ -7,17 +7,35 @@ import { COMMITMENT_PILLARS } from "@/data/about";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
+import { DEFAULT_HOME_CONTENT, type CraftContent } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
 /**
  * Materials and craftsmanship storytelling section on crisp white.
  */
-export function HomeCraft() {
-  const [activeId, setActiveId] = useState(COMMITMENT_PILLARS[0].id);
+export function HomeCraft({
+  content = DEFAULT_HOME_CONTENT.craft,
+}: {
+  content?: CraftContent;
+}) {
+  const itemsById = new Map(content.items.map((item) => [item.id, item]));
+  const displayPillars = COMMITMENT_PILLARS.map((pillar) => {
+    const override = itemsById.get(pillar.id);
+    return override
+      ? {
+          ...pillar,
+          title: override.title,
+          description: override.description,
+          image: override.image,
+        }
+      : pillar;
+  });
+
+  const [activeId, setActiveId] = useState(displayPillars[0].id);
   const reducedMotion = useReducedMotion();
 
   const activePillar =
-    COMMITMENT_PILLARS.find((p) => p.id === activeId) ?? COMMITMENT_PILLARS[0];
+    displayPillars.find((p) => p.id === activeId) ?? displayPillars[0];
 
   return (
     <section
@@ -40,17 +58,23 @@ export function HomeCraft() {
               className="font-serif text-[clamp(2.15rem,4.3vw,3.85rem)] leading-[1.02] font-normal tracking-[-0.018em] text-navy-deep"
             >
               <span id="craft-heading">
-                Crafted in{" "}
-                <span className="italic font-normal text-navy">Physical Detail.</span>
+                {content.heading === DEFAULT_HOME_CONTENT.craft.heading ? (
+                  <>
+                    Crafted in{" "}
+                    <span className="italic font-normal text-navy">Physical Detail.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
 
             <p className="mt-6 max-w-md text-[0.98rem] leading-relaxed text-muted">
-              True warmth comes from materials that age well and junctions built to last. We test stone, timber, lacquer, and lighting side by side before a single cabinet enters fabrication.
+              {content.description}
             </p>
 
             <div className="mt-10 divide-y divide-grey-border border-y border-grey-border">
-              {COMMITMENT_PILLARS.map((pillar) => {
+              {displayPillars.map((pillar) => {
                 const isActive = pillar.id === activePillar.id;
                 return (
                   <button
@@ -129,13 +153,15 @@ export function HomeCraft() {
                     transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0"
                   >
-                    <Image
-                      src={activePillar.image}
-                      alt={activePillar.alt}
-                      fill
-                      sizes="(min-width: 1024px) 46vw, 100vw"
-                      className="grade object-cover"
-                    />
+                    {activePillar.image && (
+                      <Image
+                        src={activePillar.image}
+                        alt={activePillar.alt}
+                        fill
+                        sizes="(min-width: 1024px) 46vw, 100vw"
+                        className="grade object-cover"
+                      />
+                    )}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -154,7 +180,7 @@ export function HomeCraft() {
               role="group"
               aria-label="Craftsmanship plates"
             >
-              {COMMITMENT_PILLARS.map((pillar) => {
+              {displayPillars.map((pillar) => {
                 const isActive = pillar.id === activePillar.id;
                 return (
                   <button
@@ -169,13 +195,15 @@ export function HomeCraft() {
                         : "border-grey-border opacity-65 hover:opacity-95",
                     )}
                   >
-                    <Image
-                      src={pillar.image}
-                      alt={pillar.title}
-                      fill
-                      sizes="(min-width: 1024px) 15vw, 30vw"
-                      className="grade object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                    {pillar.image && (
+                      <Image
+                        src={pillar.image}
+                        alt={pillar.title}
+                        fill
+                        sizes="(min-width: 1024px) 15vw, 30vw"
+                        className="grade object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
                     <span className="absolute bottom-1.5 left-2 rounded-md bg-navy-deep/85 px-1.5 py-0.5 font-mono text-[0.65rem] text-white">
                       {pillar.number}
                     </span>

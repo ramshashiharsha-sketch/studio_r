@@ -1,35 +1,45 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { ChapterEyebrow, EditorialCursor } from "@/components/home/EditorialPrimitives";
 import { Button } from "@/components/ui/Button";
-import { site } from "@/data/site";
+import { getContactContent } from "@/lib/contact-content-server";
 import { whatsappLink } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Contact", description: "Contact The Studio R." };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const content = await getContactContent();
+  const headingLines = content.heading.split("\n").filter(Boolean);
+
   const rows = [
-    { k: "Email", v: site.email, href: `mailto:${site.email}` },
-    { k: "Phone", v: site.phone, href: `tel:${site.phone.replace(/\s/g, "")}` },
-    { k: "WhatsApp", v: "Message us", href: whatsappLink(site.whatsapp) },
-    { k: "Hours", v: site.hours },
+    { k: "Email", v: content.email, href: `mailto:${content.email}` },
+    { k: "Phone", v: content.phone, href: `tel:${content.phone.replace(/\s/g, "")}` },
+    { k: "WhatsApp", v: "Message us", href: whatsappLink(content.whatsapp) },
+    { k: "Hours", v: content.hours },
   ];
+
   return (
     <div data-editorial-root>
       <EditorialCursor />
       <PageHero
-        eyebrow="Contact"
+        eyebrow={content.eyebrow}
         title={
           <>
-            Let&apos;s talk
-            <br />
-            about your space.
+            {headingLines.map((line, idx) => (
+              <span key={`${line}-${idx}`}>
+                {idx > 0 && <br />}
+                {line}
+              </span>
+            ))}
           </>
         }
-        intro="For new projects, the project enquiry gives us everything we need. For anything else, write to us here."
+        intro={content.intro}
         crumbs={[{ label: "Contact" }]}
+        image={content.heroImage || undefined}
+        imageAlt={content.heroImage ? "The Studio R — Contact" : undefined}
       />
       <section className="bg-grey-light pt-10 pb-20 sm:pb-28 lg:pb-40">
         <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-20">
@@ -60,16 +70,27 @@ export default function ContactPage() {
               ))}
             </dl>
             <address className="mt-8 text-sm leading-relaxed not-italic text-text">
-              {site.address.map((l) => (
-                <span key={l} className="block">
+              {content.address.map((l, idx) => (
+                <span key={`${l}-${idx}`} className="block">
                   {l}
                 </span>
               ))}
             </address>
+            {content.studioImage && (
+              <div className="mt-8 relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-grey-border bg-white">
+                <Image
+                  src={content.studioImage}
+                  alt="The Studio R studio space"
+                  fill
+                  sizes="(min-width:1024px) 28vw, 100vw"
+                  className="grade object-cover"
+                />
+              </div>
+            )}
             <div className="mt-10 flex flex-col gap-3">
               <Button href="/start-your-project">Start Your Project</Button>
               <a
-                href={whatsappLink(site.whatsapp)}
+                href={whatsappLink(content.whatsapp)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl border border-navy/25 bg-white px-6 py-3 text-[0.95rem] font-semibold text-navy-deep transition-colors hover:border-navy hover:bg-navy-tint/40"
@@ -80,7 +101,7 @@ export default function ContactPage() {
             </div>
           </div>
           <div className="lg:col-span-7 lg:col-start-6">
-            <ChapterEyebrow index="02" label="General Enquiry" />
+            <ChapterEyebrow index="02" label={content.enquiryLabel} />
             <div className="mt-8 rounded-2xl border border-grey-border bg-white p-6 sm:p-10">
               <ContactForm />
             </div>

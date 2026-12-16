@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { services } from "@/data/services";
+import { services as defaultServices } from "@/data/services";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import type { Service } from "@/types";
 import { cn } from "@/lib/utils";
 
 /** Editorial index of interior services with a cursor-following image preview on desktop and swipeable slider on mobile. */
-export function ServiceIndex() {
+export function ServiceIndex({ services = defaultServices }: { services?: Service[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const [mobileActive, setMobileActive] = useState(0);
   const x = useMotionValue(0);
@@ -61,7 +62,9 @@ export function ServiceIndex() {
                 transition={{ duration: 0.55, ease: [0.77, 0, 0.175, 1] }}
                 className="absolute -top-36 -left-48 h-72 w-96 overflow-hidden rounded-2xl border border-grey-border shadow-[0_28px_60px_-20px_rgba(8,41,91,0.35)]"
               >
-                <Image src={services[hover].image} alt="" fill sizes="384px" className="grade object-cover" />
+                {services[hover].image && (
+                  <Image src={services[hover].image} alt="" fill sizes="384px" className="grade object-cover" />
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -92,16 +95,18 @@ export function ServiceIndex() {
               >
                 <Link href={`/services/${s.slug}`} className="group block">
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-grey-light">
-                    <Image
-                      src={s.image}
-                      alt={s.title}
-                      fill
-                      sizes="86vw"
-                      className={cn(
-                        "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                        isActive ? "scale-100" : "scale-[1.04]",
-                      )}
-                    />
+                    {s.image && (
+                      <Image
+                        src={s.image}
+                        alt={s.title}
+                        fill
+                        sizes="86vw"
+                        className={cn(
+                          "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                          isActive ? "scale-100" : "scale-[1.04]",
+                        )}
+                      />
+                    )}
                     <span className="absolute top-3 left-3 rounded-lg bg-white/95 px-2.5 py-1 font-mono text-xs font-semibold text-navy">
                       {s.number}
                     </span>

@@ -4,6 +4,7 @@ import { PageHero } from "@/components/layout/PageHero";
 import { ServiceIndex } from "@/components/ui/ServiceIndex";
 import { Capability } from "@/components/home/Capability";
 import { FinalCTA } from "@/components/home/FinalCTA";
+import { getServicesContent } from "@/lib/services-content-server";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
     "Complete home interiors, residential interior design, living rooms, bedrooms, modular kitchens, and custom wardrobes.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const servicesList = await getServicesContent();
+
   return (
     <div data-editorial-root>
       <EditorialCursor />
@@ -29,7 +32,7 @@ export default function ServicesPage() {
       />
       <section className="bg-grey-light pt-6 pb-24 lg:pb-32">
         <div className="wrap">
-          <ServiceIndex />
+          <ServiceIndex services={servicesList} />
         </div>
       </section>
       <Capability />

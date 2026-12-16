@@ -3,16 +3,23 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { motion } from "framer-motion";
-import { ABOUT_MANIFESTO_LINES, PHILOSOPHY_CONVICTIONS } from "@/data/about";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, ClipFrame } from "@/components/home/EditorialPrimitives";
+import {
+  DEFAULT_ABOUT_CONTENT,
+  type AboutPhilosophyContent,
+} from "@/lib/about-content";
 
 /**
  * Chapter 02 — Design Philosophy.
  */
-export function AboutPhilosophy() {
+export function AboutPhilosophy({
+  content = DEFAULT_ABOUT_CONTENT.philosophy,
+}: {
+  content?: AboutPhilosophyContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const manifestoRef = useRef<HTMLDivElement>(null);
   const offsetPlateRef = useRef<HTMLDivElement>(null);
@@ -171,15 +178,21 @@ export function AboutPhilosophy() {
               className="font-serif text-[clamp(2.1rem,4.2vw,3.75rem)] leading-[1.02] font-normal tracking-[-0.018em] text-navy-deep"
             >
               <span id="philosophy-heading">
-                Built to Keep Design Intent{" "}
-                <span className="italic font-normal text-navy">Intact Until Handover.</span>
+                {content.heading === DEFAULT_ABOUT_CONTENT.philosophy.heading ? (
+                  <>
+                    Built to Keep Design Intent{" "}
+                    <span className="italic font-normal text-navy">Intact Until Handover.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
 
             <div ref={manifestoRef} className="mt-12 space-y-6 lg:mt-14">
-              {ABOUT_MANIFESTO_LINES.map((line) => (
+              {content.manifestoLines.map((line, idx) => (
                 <p
-                  key={line}
+                  key={idx}
                   data-manifesto-line
                   className="font-serif text-[clamp(1.45rem,2.2vw,2rem)] leading-[1.32] font-normal text-navy-deep"
                 >
@@ -192,20 +205,22 @@ export function AboutPhilosophy() {
               data-philosophy-fade
               className="mt-9 max-w-lg text-[0.98rem] leading-relaxed text-muted"
             >
-              We design apartments, independent houses, luxury villas, and selective commercial interiors across India. Whether commissioned for complete home interiors or a bespoke kitchen, wardrobe, or living space, clients partner with one studio that stands behind every detail.
+              {content.description}
             </p>
           </div>
 
           <div className="relative lg:col-span-5 lg:col-start-8">
             <div className="relative ml-auto w-full lg:w-[92%]">
-              <ClipFrame
-                src="/images/interior-warm.png"
-                alt="Timber-lined living pavilion shaped by daylight — visualisation"
-                className="aspect-[4/4.5] w-full"
-                sizes="(min-width: 1024px) 38vw, 100vw"
-                from="bottom"
-                parallax={12}
-              />
+              {content.primaryPhoto && (
+                <ClipFrame
+                  src={content.primaryPhoto}
+                  alt="Timber-lined living pavilion shaped by daylight — visualisation"
+                  className="aspect-[4/4.5] w-full"
+                  sizes="(min-width: 1024px) 38vw, 100vw"
+                  from="bottom"
+                  parallax={12}
+                />
+              )}
             </div>
 
             <div
@@ -213,19 +228,21 @@ export function AboutPhilosophy() {
               className="relative z-10 mt-8 w-[82%] overflow-hidden rounded-2xl border border-grey-border bg-white shadow-[0_30px_60px_-35px_rgba(8,41,91,0.35)] sm:w-80 md:-mt-16 md:-ml-14 lg:w-[22rem]"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden">
-                <Image
-                  src="/images/facade-fins.png"
-                  alt="Deep vertical concrete façade fins designed for passive shading — visualisation"
-                  fill
-                  sizes="(min-width: 1024px) 360px, 82vw"
-                  className="grade object-cover"
-                />
+                {content.secondaryPhoto && (
+                  <Image
+                    src={content.secondaryPhoto}
+                    alt="Deep vertical concrete façade fins designed for passive shading — visualisation"
+                    fill
+                    sizes="(min-width: 1024px) 360px, 82vw"
+                    className="grade object-cover"
+                  />
+                )}
               </div>
               <div className="flex items-center justify-between border-t border-grey-border px-4 py-3">
                 <span className="font-mono text-xs font-semibold text-navy">
-                  Material Honesty
+                  {content.secondaryLabel}
                 </span>
-                <span className="text-xs text-muted">Curated in daylight</span>
+                <span className="text-xs text-muted">{content.secondaryCaption}</span>
               </div>
             </div>
           </div>
@@ -241,7 +258,7 @@ export function AboutPhilosophy() {
           </div>
 
           <ol data-conviction-list className="divide-y divide-grey-border border-b border-grey-border">
-            {PHILOSOPHY_CONVICTIONS.map((item) => (
+            {content.convictions.map((item) => (
               <motion.li
                 key={item.number}
                 data-conviction-row

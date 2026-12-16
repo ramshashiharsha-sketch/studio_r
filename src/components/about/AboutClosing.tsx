@@ -6,14 +6,20 @@ import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
+import { DEFAULT_ABOUT_CONTENT, type AboutClosingContent } from "@/lib/about-content";
 
 /**
  * Chapter 05 — Closing Statement.
  */
-export function AboutClosing() {
+export function AboutClosing({
+  content = DEFAULT_ABOUT_CONTENT.closing,
+}: {
+  content?: AboutClosingContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const headingLines = content.heading.split("\n").filter(Boolean);
 
   useGSAP(
     () => {
@@ -119,13 +125,15 @@ export function AboutClosing() {
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div ref={bgRef} className="absolute inset-[-7%] will-change-transform">
-          <Image
-            src="/images/resort-dusk.png"
-            alt="Architectural pavilions and reflecting pool at dusk — visualisation"
-            fill
-            sizes="100vw"
-            className="object-cover opacity-[0.14]"
-          />
+          {content.photo && (
+            <Image
+              src={content.photo}
+              alt="Architectural pavilions and reflecting pool at dusk — visualisation"
+              fill
+              sizes="100vw"
+              className="object-cover opacity-[0.14]"
+            />
+          )}
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-navy-tint via-navy-tint/80 to-navy-tint" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy-tint/95 via-navy-tint/65 to-white/70" />
@@ -147,15 +155,22 @@ export function AboutClosing() {
             id="closing-heading"
             className="[.js_&]:invisible font-serif text-[clamp(2.25rem,5.4vw,4.85rem)] leading-[0.98] font-normal tracking-[-0.02em] text-navy-deep"
           >
-            <span className="block">Meaningful Homes</span>
-            <span className="block">Begin With</span>
-            <span className="block italic font-normal text-navy">
-              Thoughtful Proportion.
-            </span>
+            {headingLines.map((line, idx) => (
+              <span
+                key={`${line}-${idx}`}
+                className={
+                  idx === headingLines.length - 1
+                    ? "block italic font-normal text-navy"
+                    : "block"
+                }
+              >
+                {line}
+              </span>
+            ))}
           </h2>
 
           <p data-closing-fade className="lede mt-9 max-w-2xl text-muted">
-            From your first floor-plan review to the final joinery check, The Studio R — Home Interiors transforms rooms into calm, enduring living spaces.
+            {content.description}
           </p>
 
           <div
@@ -184,8 +199,8 @@ export function AboutClosing() {
 
       <div className="wrap relative z-10">
         <div className="flex flex-col items-start justify-between gap-3 border-t border-grey-border pt-6 text-xs text-muted sm:flex-row sm:items-center">
-          <span className="font-mono font-semibold text-navy">The Studio R — Home Interiors</span>
-          <span>Complete Homes · Living Rooms · Bedrooms · Modular Kitchens · Wardrobes</span>
+          <span className="font-mono font-semibold text-navy">{content.footerBrand}</span>
+          <span>{content.footerServices}</span>
         </div>
       </div>
     </section>

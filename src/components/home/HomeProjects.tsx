@@ -11,9 +11,14 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import { DEFAULT_HOME_CONTENT, type ProjectsContent } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
-export function HomeProjects() {
+export function HomeProjects({
+  content = DEFAULT_HOME_CONTENT.projects,
+}: {
+  content?: ProjectsContent;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -21,8 +26,21 @@ export function HomeProjects() {
   const [mobileActive, setMobileActive] = useState(0);
   const reducedMotion = useReducedMotion();
 
-  const total = projects.length;
-  const hasSampleOnly = projects.every((p) => p.sample);
+  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
+  const displayProjects = projects.map((project) => {
+    const override = itemsBySlug.get(project.slug);
+    return override
+      ? {
+          ...project,
+          title: override.title,
+          summary: override.summary,
+          cover: override.cover,
+        }
+      : project;
+  });
+
+  const total = displayProjects.length;
+  const hasSampleOnly = displayProjects.every((p) => p.sample);
 
   useGSAP(
     () => {
@@ -116,8 +134,14 @@ export function HomeProjects() {
               className="mt-4 font-serif text-[clamp(2rem,3.6vw,3.35rem)] leading-[1.04] font-normal tracking-[-0.015em] text-white"
             >
               <span id="projects-heading">
-                Interior{" "}
-                <span className="italic font-normal text-slate-light">Portfolio.</span>
+                {content.heading === DEFAULT_HOME_CONTENT.projects.heading ? (
+                  <>
+                    Interior{" "}
+                    <span className="italic font-normal text-slate-light">Portfolio.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
           </div>
@@ -142,7 +166,7 @@ export function HomeProjects() {
             ref={trackRef}
             className="flex items-stretch gap-8 pl-[max(2.5rem,calc((100vw-82rem)/2+2.5rem))] pr-16 will-change-transform"
           >
-            {projects.map((project, idx) => {
+            {displayProjects.map((project, idx) => {
               const sectorTitle = getSector(project.category)?.title ?? project.category;
               const num = String(idx + 1).padStart(2, "0");
 
@@ -160,13 +184,15 @@ export function HomeProjects() {
                       data-project-parallax
                       className="absolute inset-y-0 -inset-x-[7%] will-change-transform"
                     >
-                      <Image
-                        src={project.cover}
-                        alt={`${project.title} — ${project.sample ? "illustrative interior concept" : "interior photography"}`}
-                        fill
-                        sizes="65vw"
-                        className="grade object-cover transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
-                      />
+                      {project.cover && (
+                        <Image
+                          src={project.cover}
+                          alt={`${project.title} — ${project.sample ? "illustrative interior concept" : "interior photography"}`}
+                          fill
+                          sizes="65vw"
+                          className="grade object-cover transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
+                        />
+                      )}
                     </div>
 
                     <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/95 via-navy-deep/30 to-navy-deep/20 transition-opacity duration-500 group-hover:from-navy-deep group-hover:via-navy-deep/45" />
@@ -244,10 +270,10 @@ export function HomeProjects() {
               </span>
               <div>
                 <p className="font-serif text-4xl leading-tight text-white">
-                  Explore the complete project gallery.
+                  {content.endCardHeading}
                 </p>
                 <p className="mt-3 text-sm text-slate-light">
-                  Filter by residential or commercial space and inspect materials, joinery and detailing.
+                  {content.endCardDescription}
                 </p>
               </div>
               <span className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.06em] text-white group-hover:text-slate-light">
@@ -281,7 +307,7 @@ export function HomeProjects() {
             <div>
               <ChapterEyebrow index="04" label="Selected Project Gallery" tone="light" />
               <h2 className="mt-5 font-serif text-[clamp(2.2rem,7vw,3.2rem)] leading-[1.05] font-normal text-white">
-                Interior Portfolio.
+                {content.heading}
               </h2>
               {hasSampleOnly && (
                 <p className="mt-3 text-xs text-slate-light">
@@ -299,12 +325,12 @@ export function HomeProjects() {
           label="Interior portfolio"
           count={total}
           tone="dark"
-          nextLabels={projects.map((p) => p.title)}
+          nextLabels={displayProjects.map((p) => p.title)}
           swipeCue="Swipe projects"
           onActiveChange={setMobileActive}
           className="mt-8"
         >
-          {projects.map((project, idx) => {
+          {displayProjects.map((project, idx) => {
             const sectorTitle = getSector(project.category)?.title ?? project.category;
             const isActive = idx === mobileActive;
             return (
@@ -319,16 +345,18 @@ export function HomeProjects() {
               >
                 <Link href={`/projects/${project.slug}`} className="group block">
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
-                      src={project.cover}
-                      alt={project.title}
-                      fill
-                      sizes="84vw"
-                      className={cn(
-                        "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                        isActive ? "scale-100" : "scale-[1.04]",
-                      )}
-                    />
+                    {project.cover && (
+                      <Image
+                        src={project.cover}
+                        alt={project.title}
+                        fill
+                        sizes="84vw"
+                        className={cn(
+                          "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                          isActive ? "scale-100" : "scale-[1.04]",
+                        )}
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/20 to-navy-deep/20" />
                     <div className="absolute top-4 left-4 flex items-center gap-2">
                       <span className="font-mono text-xs text-white">

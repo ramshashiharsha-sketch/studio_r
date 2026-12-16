@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatDate, getInsight, insights } from "@/data/content";
+import { formatDate, insights as defaultInsights } from "@/data/content";
+import { getInsightBySlug, getInsightsContent } from "@/lib/insights-content-server";
 import { ChapterEyebrow, EditorialCursor } from "@/components/home/EditorialPrimitives";
 import { RevealImage } from "@/components/animations/RevealImage";
 import { RevealText } from "@/components/animations/RevealText";
@@ -12,18 +13,19 @@ import { FinalCTA } from "@/components/home/FinalCTA";
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return insights.map((i) => ({ slug: i.slug }));
+  return defaultInsights.map((i) => ({ slug: i.slug }));
 }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const i = getInsight((await params).slug);
+  const i = await getInsightBySlug((await params).slug);
   return i ? { title: i.title, description: i.excerpt } : {};
 }
 
 export default async function InsightPage({ params }: Params) {
   const { slug } = await params;
-  const post = getInsight(slug);
+  const insightsList = await getInsightsContent();
+  const post = insightsList.find((item) => item.slug === slug);
   if (!post) notFound();
-  const more = insights.filter((i) => i.slug !== post.slug).slice(0, 2);
+  const more = insightsList.filter((i) => i.slug !== post.slug).slice(0, 2);
 
   return (
     <div data-editorial-root>
@@ -52,14 +54,16 @@ export default async function InsightPage({ params }: Params) {
           <p className="lede mt-8 max-w-2xl text-text">{post.excerpt}</p>
         </header>
 
-        <div className="wrap mt-12 lg:mt-20">
-          <RevealImage
-            src={post.image}
-            alt={post.title}
-            preload
-            className="aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[16/10] lg:aspect-[21/9]"
-          />
-        </div>
+        {post.image && (
+          <div className="wrap mt-12 lg:mt-20">
+            <RevealImage
+              src={post.image}
+              alt={post.title}
+              preload
+              className="aspect-[4/3] overflow-hidden rounded-2xl sm:aspect-[16/10] lg:aspect-[21/9]"
+            />
+          </div>
+        )}
 
         <div className="wrap grid gap-12 py-16 lg:grid-cols-12 lg:py-28">
           <div className="flex flex-col gap-8 lg:col-span-7 lg:col-start-3">
@@ -112,7 +116,7 @@ export default async function InsightPage({ params }: Params) {
           </div>
         </section>
       </article>
-      <FinalCTA image={post.image} />
+      <FinalCTA image={post.image || "/images/interior-light.png"} />
     </div>
   );
 }

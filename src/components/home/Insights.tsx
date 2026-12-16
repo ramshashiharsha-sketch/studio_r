@@ -15,13 +15,15 @@ export function InsightCard({ post, large = false }: { post: Insight; large?: bo
         className="group grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
       >
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-grey-light lg:col-span-7">
-          <Image
-            src={post.image}
-            alt={post.title}
-            fill
-            sizes="(min-width:1024px) 58vw, 100vw"
-            className="grade object-cover transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
-          />
+          {post.image && (
+            <Image
+              src={post.image}
+              alt={post.title}
+              fill
+              sizes="(min-width:1024px) 58vw, 100vw"
+              className="grade object-cover transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
+            />
+          )}
           <span className="pointer-events-none absolute top-4 left-4 rounded-lg border border-white/25 bg-navy-deep/85 px-3 py-1 text-[0.7rem] font-semibold text-white backdrop-blur-sm">
             Featured Essay
           </span>
@@ -51,13 +53,15 @@ export function InsightCard({ post, large = false }: { post: Insight; large?: bo
   return (
     <Link href={`/insights/${post.slug}`} data-cursor="Read" className="group flex flex-col">
       <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-grey-light">
-        <Image
-          src={post.image}
-          alt={post.title}
-          fill
-          sizes="(min-width:1024px) 42vw, 100vw"
-          className="grade object-cover transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]"
-        />
+        {post.image && (
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            sizes="(min-width:1024px) 42vw, 100vw"
+            className="grade object-cover transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.05]"
+          />
+        )}
       </div>
       <div
         className={cn(

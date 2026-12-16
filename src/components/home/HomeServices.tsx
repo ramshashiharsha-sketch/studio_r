@@ -11,13 +11,30 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { RevealText } from "@/components/animations/RevealText";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import { DEFAULT_HOME_CONTENT, type ServicesContent } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 
-export function HomeServices() {
+export function HomeServices({
+  content = DEFAULT_HOME_CONTENT.services,
+}: {
+  content?: ServicesContent;
+}) {
   const [activeIdx, setActiveIdx] = useState(0);
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  const activeService = services[activeIdx] ?? services[0];
+  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
+  const displayServices = services.map((service) => {
+    const override = itemsBySlug.get(service.slug);
+    return override
+      ? {
+          ...service,
+          title: override.title,
+          short: override.short,
+          image: override.image,
+        }
+      : service;
+  });
+  const activeService = displayServices[activeIdx] ?? displayServices[0];
 
   useGSAP(
     () => {
@@ -61,13 +78,15 @@ export function HomeServices() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0"
           >
-            <Image
-              src={activeService.image}
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-cover blur-[2px]"
-            />
+            {activeService.image && (
+              <Image
+                src={activeService.image}
+                alt=""
+                fill
+                sizes="100vw"
+                className="object-cover blur-[2px]"
+              />
+            )}
           </motion.div>
         </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-b from-navy-tint via-navy-tint/90 to-navy-tint" />
@@ -83,8 +102,14 @@ export function HomeServices() {
               className="mt-6 font-serif text-[clamp(2rem,3.9vw,3.45rem)] leading-[1.03] font-normal tracking-[-0.015em] text-navy-deep"
             >
               <span id="services-heading">
-                Six Disciplines.{" "}
-                <span className="italic font-normal text-navy">One Cohesive Home.</span>
+                {content.heading === DEFAULT_HOME_CONTENT.services.heading ? (
+                  <>
+                    Six Disciplines.{" "}
+                    <span className="italic font-normal text-navy">One Cohesive Home.</span>
+                  </>
+                ) : (
+                  content.heading
+                )}
               </span>
             </RevealText>
           </div>
@@ -97,7 +122,7 @@ export function HomeServices() {
         <div className="mt-12 hidden gap-14 lg:grid lg:grid-cols-12">
           <div data-service-list className="lg:col-span-7">
             <ul className="divide-y divide-grey-border border-b border-grey-border">
-              {services.map((service, index) => {
+              {displayServices.map((service, index) => {
                 const isActive = index === activeIdx;
                 return (
                   <li key={service.slug} data-service-row>
@@ -183,13 +208,15 @@ export function HomeServices() {
                     transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0"
                   >
-                    <Image
-                      src={activeService.image}
-                      alt={activeService.title}
-                      fill
-                      sizes="38vw"
-                      className="grade object-cover"
-                    />
+                    {activeService.image && (
+                      <Image
+                        src={activeService.image}
+                        alt={activeService.title}
+                        fill
+                        sizes="38vw"
+                        className="grade object-cover"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/95 via-navy-deep/25 to-transparent" />
                   </motion.div>
                 </AnimatePresence>
@@ -223,12 +250,12 @@ export function HomeServices() {
       <div className="relative z-10 mt-8 lg:hidden">
         <MobileSnapSlider
           label="Interior design services"
-          count={services.length}
-          nextLabels={services.map((s) => s.title)}
+          count={displayServices.length}
+          nextLabels={displayServices.map((s) => s.title)}
           swipeCue="Swipe services"
           onActiveChange={setActiveIdx}
         >
-          {services.map((service, index) => {
+          {displayServices.map((service, index) => {
             const isActive = index === activeIdx;
             return (
               <article
@@ -242,16 +269,18 @@ export function HomeServices() {
               >
                 <Link href={`/services/${service.slug}`} className="group block">
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-navy-deep">
-                    <Image
-                      src={service.image}
-                      alt={service.title}
-                      fill
-                      sizes="86vw"
-                      className={cn(
-                        "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                        isActive ? "scale-100" : "scale-[1.04]",
-                      )}
-                    />
+                    {service.image && (
+                      <Image
+                        src={service.image}
+                        alt={service.title}
+                        fill
+                        sizes="86vw"
+                        className={cn(
+                          "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                          isActive ? "scale-100" : "scale-[1.04]",
+                        )}
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy-deep/20 to-transparent" />
                     <div className="absolute top-4 left-4 flex items-center gap-2.5">
                       <span className="rounded-lg border border-white/25 bg-navy-deep/80 px-2.5 py-1 font-mono text-xs text-white backdrop-blur-sm">

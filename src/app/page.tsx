@@ -7,21 +7,24 @@ import { HomeProjects } from "@/components/home/HomeProjects";
 import { HomeCraft } from "@/components/home/HomeCraft";
 import { HomeInsights } from "@/components/home/HomeInsights";
 import { HomeContact } from "@/components/home/HomeContact";
+import { getHomePageContent } from "@/lib/home-content-server";
 
 /* Header and footer are rendered by the root layout. */
-export default function HomePage() {
+export default async function HomePage() {
+  const homeContent = await getHomePageContent();
+
   return (
     <>
-      <Hero />
+      <Hero content={homeContent.hero} />
       <div data-editorial-root>
         <EditorialCursor />
-        <HomeAbout />
-        <HomeSectors />
-        <HomeServices />
-        <HomeProjects />
-        <HomeCraft />
-        <HomeInsights />
-        <HomeContact />
+        <HomeAbout content={homeContent.about} />
+        <HomeSectors content={homeContent.sectors} />
+        <HomeServices content={homeContent.services} />
+        <HomeProjects content={homeContent.projects} />
+        <HomeCraft content={homeContent.craft} />
+        <HomeInsights content={homeContent.insights} />
+        <HomeContact content={homeContent.contact} />
       </div>
     </>
   );

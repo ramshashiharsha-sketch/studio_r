@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { projects } from "@/data/projects";
+import { projects as defaultProjects } from "@/data/projects";
 import { sectors } from "@/data/sectors";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import type { Project } from "@/types";
 import { cn } from "@/lib/utils";
 
 const FILTERS = [
@@ -26,9 +27,11 @@ const PORTFOLIO_LAYOUT = [
 export function FeaturedProjects({
   limit,
   showHeader = true,
+  projects = defaultProjects,
 }: {
   limit?: number;
   showHeader?: boolean;
+  projects?: Project[];
 }) {
   const [filter, setFilter] = useState("all");
   const list = projects

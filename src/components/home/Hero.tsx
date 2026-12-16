@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { DEFAULT_HOME_CONTENT, type HeroContent } from "@/lib/home-content";
 
 const POINTS = [
   "Architecture, construction & interiors",
@@ -21,10 +22,12 @@ const STAGES = [
   { step: "05", title: "Glass, Stone & Landscape", discipline: "Architecture & Façade" },
 ];
 
-const HERO_VIDEO_SRC = "/videos/hero-from-ground-to-grandeur.mp4";
 const MIN_VIDEO_TIME = 0.05;
 
-export function Hero() {
+export function Hero({ content = DEFAULT_HOME_CONTENT.hero }: { content?: HeroContent }) {
+  const heroVideoSrc = content.video;
+  const [heroLine1, ...heroRest] = content.heading.split("\n");
+  const heroLine2 = heroRest.join(" ").trim();
   const reducedMotion = useReducedMotion();
   const [saveData, setSaveData] = useState(false);
   const [isMobileOrTouch, setIsMobileOrTouch] = useState(true);
@@ -306,18 +309,20 @@ export function Hero() {
           ref={mobileImgRef}
           className="pointer-events-none absolute inset-0 will-change-transform"
         >
-          <Image
-            src="/images/hero-villa-dusk.png"
-            alt="Completed luxury architectural residence by Studio R"
-            fill
-            preload
-            sizes="(max-width: 767px) 100vw, 1px"
-            className="object-cover object-[64%_32%]"
-          />
-          {mobileCinematic && (
+          {content.photo && (
+            <Image
+              src={content.photo}
+              alt="Completed luxury architectural residence by Studio R"
+              fill
+              preload
+              sizes="(max-width: 767px) 100vw, 1px"
+              className="object-cover object-[64%_32%]"
+            />
+          )}
+          {mobileCinematic && heroVideoSrc && (
             <video
               ref={mobileVideoRef}
-              src={HERO_VIDEO_SRC}
+              src={heroVideoSrc}
               autoPlay
               muted
               loop
@@ -383,21 +388,29 @@ export function Hero() {
           <h1 className="font-serif text-[clamp(2.25rem,10.8vw,3.35rem)] leading-[0.98] font-normal tracking-[-0.02em] text-white">
             <span className="block overflow-hidden pb-0.5">
               <span data-mobile-line className="block">
-                From ground
+                {heroLine1}
               </span>
             </span>
-            <span className="block overflow-hidden pb-1">
-              <span data-mobile-line className="block">
-                to <span className="italic font-normal text-slate-light">grandeur.</span>
+            {heroLine2 && (
+              <span className="block overflow-hidden pb-1">
+                <span data-mobile-line className="block">
+                  {heroLine2 === "to grandeur." ? (
+                    <>
+                      to <span className="italic font-normal text-slate-light">grandeur.</span>
+                    </>
+                  ) : (
+                    heroLine2
+                  )}
+                </span>
               </span>
-            </span>
+            )}
           </h1>
 
           <p
             data-mobile-hero-in
             className="mt-3 max-w-[34ch] text-[0.92rem] leading-[1.55] text-white/85"
           >
-            Architecture, engineering, construction and interiors — brought together under one vision.
+            {content.description}
           </p>
 
           <div
@@ -440,20 +453,22 @@ export function Hero() {
         }
       >
         <div className="pointer-events-none absolute inset-0">
-          <Image
-            src="/images/hero-villa-dusk.png"
-            alt="Completed luxury architectural residence by Studio R"
-            fill
-            preload
-            sizes="(min-width: 768px) 100vw, 1px"
-            className="object-cover"
-          />
+          {content.photo && (
+            <Image
+              src={content.photo}
+              alt="Completed luxury architectural residence by Studio R"
+              fill
+              preload
+              sizes="(min-width: 768px) 100vw, 1px"
+              className="object-cover"
+            />
+          )}
         </div>
 
-        {interactive && (
+        {interactive && heroVideoSrc && (
           <video
             ref={videoRef}
-            src={HERO_VIDEO_SRC}
+            src={heroVideoSrc}
             muted
             playsInline
             preload="auto"
@@ -485,12 +500,16 @@ export function Hero() {
                 <span className="size-2 rounded-full bg-white" /> The Studio R — Home Interiors
               </p>
               <h1 data-hero-in className="type-xl mt-5 text-white sm:mt-6">
-                From ground
-                <br />
-                to grandeur.
+                {heroLine1}
+                {heroLine2 && (
+                  <>
+                    <br />
+                    {heroLine2}
+                  </>
+                )}
               </h1>
               <p data-hero-in className="lede mt-4 max-w-md text-white/88 sm:mt-6">
-                Architecture, engineering, construction and interiors — brought together under one vision.
+                {content.description}
               </p>
               <div data-hero-in className="mt-6 flex flex-wrap gap-3 sm:mt-8">
                 <Button href="/start-your-project" variant="light">
@@ -557,9 +576,9 @@ export function Hero() {
               <div className="wrap">
                 <div className="max-w-md rounded-2xl border border-white/20 bg-navy-deep/85 p-6 text-white shadow-[0_24px_60px_-24px_rgba(8,41,91,0.7)] backdrop-blur-md">
                   <p className="text-xs font-semibold tracking-[0.06em] text-slate-light">The Studio R</p>
-                  <p className="mt-1 font-serif text-2xl text-white sm:text-3xl">Assembled as one build.</p>
+                  <p className="mt-1 font-serif text-2xl text-white sm:text-3xl">{content.finalHeading}</p>
                   <p className="mt-2 text-[0.95rem] text-slate-light">
-                    One programme and one point of accountability, from foundation to finish.
+                    {content.finalDescription}
                   </p>
                 </div>
               </div>

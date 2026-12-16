@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { getProject, projects } from "@/data/projects";
+import { projects as defaultProjects } from "@/data/projects";
+import { getProjectBySlug, getProjectsContent } from "@/lib/projects-content-server";
 import { getSector } from "@/data/sectors";
 import { PageHero } from "@/components/layout/PageHero";
 import { ChapterEyebrow, EditorialCursor } from "@/components/home/EditorialPrimitives";
@@ -17,10 +18,10 @@ import { cn } from "@/lib/utils";
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return defaultProjects.map((p) => ({ slug: p.slug }));
 }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const p = getProject((await params).slug);
+  const p = await getProjectBySlug((await params).slug);
   return p ? { title: `${p.title}${p.sample ? " (Sample)" : ""}`, description: p.summary } : {};
 }
 
@@ -33,13 +34,15 @@ const GALLERY = [
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
-  const p = getProject(slug);
+  const projectsList = await getProjectsContent();
+  const p = projectsList.find((item) => item.slug === slug);
   if (!p) notFound();
   const sector = getSector(p.category);
-  const related = projects
+  const related = projectsList
     .filter((x) => x.slug !== p.slug)
     .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
     .slice(0, 2);
+  const galleryPhotos = p.gallery.filter(Boolean);
 
   const facts = [
     { k: "Typology", v: sector?.title ?? p.category },
@@ -104,13 +107,13 @@ export default async function ProjectPage({ params }: Params) {
         <div className="md:hidden">
           <MobileSnapSlider
             label={`${p.title} gallery`}
-            count={p.gallery.length}
+            count={galleryPhotos.length}
             tone="light"
             swipeCue="Swipe gallery"
           >
-            {p.gallery.map((g, i) => (
+            {galleryPhotos.map((g, i) => (
               <div
-                key={g}
+                key={`${g}-${i}`}
                 className="relative aspect-[4/3] w-[86vw] max-w-[460px] shrink-0 snap-start overflow-hidden rounded-2xl bg-grey-light"
               >
                 <Image
@@ -127,9 +130,9 @@ export default async function ProjectPage({ params }: Params) {
 
         {/* Desktop & Tablet Asymmetric Gallery */}
         <div className="wrap hidden gap-6 md:grid lg:grid-cols-12 lg:gap-8">
-          {p.gallery.map((g, i) => (
+          {galleryPhotos.map((g, i) => (
             <RevealImage
-              key={g}
+              key={`${g}-${i}`}
               src={g}
               alt={`${p.title} — view ${i + 1}`}
               from={i % 2 ? "right" : "bottom"}
@@ -181,7 +184,7 @@ export default async function ProjectPage({ params }: Params) {
           </div>
         </div>
       </section>
-      <FinalCTA image={p.gallery[0]} />
+      <FinalCTA image={galleryPhotos[0] || p.cover || "/images/villa-day.png"} />
     </div>
   );
 }

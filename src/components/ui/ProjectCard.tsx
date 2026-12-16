@@ -29,13 +29,15 @@ export function ProjectCard({
           aspect,
         )}
       >
-        <Image
-          src={p.cover}
-          alt={`${p.title} — ${p.sample ? "illustrative interior concept" : "interior photography"}`}
-          fill
-          sizes="(min-width:1024px) 42vw, (min-width:640px) 50vw, 100vw"
-          className="grade object-cover transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
-        />
+        {p.cover && (
+          <Image
+            src={p.cover}
+            alt={`${p.title} — ${p.sample ? "illustrative interior concept" : "interior photography"}`}
+            fill
+            sizes="(min-width:1024px) 42vw, (min-width:640px) 50vw, 100vw"
+            className="grade object-cover transition-transform duration-[1000ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
+          />
+        )}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-3 rounded-xl border border-white/0 transition-colors duration-500 group-hover:border-white/45"

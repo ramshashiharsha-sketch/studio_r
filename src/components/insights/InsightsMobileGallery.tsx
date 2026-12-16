@@ -1,15 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { insights } from "@/data/content";
+import { insights as defaultInsights } from "@/data/content";
 import { InsightCard } from "@/components/home/Insights";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import type { Insight } from "@/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Mobile horizontal swipeable article gallery for the Insights archive page.
  */
-export function InsightsMobileGallery() {
+export function InsightsMobileGallery({
+  insights = defaultInsights,
+}: {
+  insights?: Insight[];
+}) {
   const [active, setActive] = useState(0);
 
   return (

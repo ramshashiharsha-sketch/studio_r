@@ -5,6 +5,7 @@ import { AboutPhilosophy } from "@/components/about/AboutPhilosophy";
 import { AboutApproach } from "@/components/about/AboutApproach";
 import { AboutCommitment } from "@/components/about/AboutCommitment";
 import { AboutClosing } from "@/components/about/AboutClosing";
+import { getAboutPageContent } from "@/lib/about-content-server";
 
 export const metadata: Metadata = {
   title: "About",
@@ -12,15 +13,17 @@ export const metadata: Metadata = {
     "The Studio R — Home Interiors creates tailored residential interiors, modular kitchens, wardrobes, and turnkey homes across India.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const content = await getAboutPageContent();
+
   return (
     <div data-editorial-root>
       <EditorialCursor />
-      <AboutHero />
-      <AboutPhilosophy />
-      <AboutApproach />
-      <AboutCommitment />
-      <AboutClosing />
+      <AboutHero content={content.hero} />
+      <AboutPhilosophy content={content.philosophy} />
+      <AboutApproach content={content.approach} />
+      <AboutCommitment content={content.commitment} />
+      <AboutClosing content={content.closing} />
     </div>
   );
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { getService, services } from "@/data/services";
+import { services as defaultServices } from "@/data/services";
+import { getServiceBySlug, getServicesContent } from "@/lib/services-content-server";
 import { processSteps } from "@/data/content";
 import { projects } from "@/data/projects";
 import { PageHero } from "@/components/layout/PageHero";
@@ -16,20 +17,21 @@ import { FinalCTA } from "@/components/home/FinalCTA";
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return defaultServices.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const s = getService((await params).slug);
+  const s = await getServiceBySlug((await params).slug);
   return s ? { title: s.title, description: s.short } : {};
 }
 
 export default async function ServicePage({ params }: Params) {
   const { slug } = await params;
-  const s = getService(slug);
+  const servicesList = await getServicesContent();
+  const s = servicesList.find((item) => item.slug === slug);
   if (!s) notFound();
-  const idx = services.findIndex((x) => x.slug === s.slug);
-  const next = services[(idx + 1) % services.length];
+  const idx = servicesList.findIndex((x) => x.slug === s.slug);
+  const next = servicesList[(idx + 1) % servicesList.length];
   const keyword = s.title.split(" ")[0].toLowerCase();
   const related = projects
     .filter((p) => p.scope.some((sc) => sc.toLowerCase().includes(keyword)))
