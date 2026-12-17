@@ -83,10 +83,10 @@ export function ProjectsEditor({
     return next;
   };
 
-  const persistProject = async (slug: string, snapshot: Project[]) => {
+  const persistProject = async (slug: string, snapshot: Project[]): Promise<boolean> => {
     const index = snapshot.findIndex((item) => item.slug === slug);
     const project = snapshot[index];
-    if (!project) return;
+    if (!project) return false;
 
     setStatusMap((prev) => ({
       ...prev,
@@ -106,6 +106,7 @@ export function ProjectsEditor({
         error: res.ok ? null : (res.error ?? "Failed to save project."),
       },
     }));
+    return res.ok;
   };
 
   return (
@@ -314,7 +315,8 @@ export function ProjectsEditor({
                           ...prev,
                           cover: url,
                         }));
-                        await persistProject(project.slug, next);
+                        const ok = await persistProject(project.slug, next);
+                        if (!ok) throw new Error("Failed to save project cover photo to database.");
                       }}
                     />
 
@@ -357,14 +359,16 @@ export function ProjectsEditor({
                                   gallery[gIdx] = url;
                                   return { ...prev, gallery };
                                 });
-                                await persistProject(project.slug, next);
+                                const ok = await persistProject(project.slug, next);
+                                if (!ok) throw new Error("Failed to save gallery photo to database.");
                               }}
                               onRemoveSlot={async () => {
                                 const next = updateProject(project.slug, (prev) => ({
                                   ...prev,
                                   gallery: prev.gallery.filter((_, idx) => idx !== gIdx),
                                 }));
-                                await persistProject(project.slug, next);
+                                const ok = await persistProject(project.slug, next);
+                                if (!ok) throw new Error("Failed to save gallery photo to database.");
                               }}
                             />
                           ))}

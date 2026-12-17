@@ -3,6 +3,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getInsightsContent } from "./insights-content-server";
+import { getProjectsContent } from "./projects-content-server";
+import { getServicesContent } from "./services-content-server";
 import {
   DEFAULT_HOME_CONTENT,
   mergeHomeSections,
@@ -29,15 +32,48 @@ export async function getHomePageContent(): Promise<HomePageContent> {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data, error } = await supabase
-      .from("home_sections")
-      .select("section_key, heading, description, content, updated_at");
+    const [{ data, error }, servicesList, projectsList, insightsList] = await Promise.all([
+      supabase
+        .from("home_sections")
+        .select("section_key, heading, description, content, updated_at"),
+      getServicesContent(),
+      getProjectsContent(),
+      getInsightsContent(),
+    ]);
 
-    if (error || !data) {
-      return DEFAULT_HOME_CONTENT;
-    }
+    const merged = error || !data ? DEFAULT_HOME_CONTENT : mergeHomeSections(data as HomeSectionRow[]);
 
-    return mergeHomeSections(data as HomeSectionRow[]);
+    return {
+      ...merged,
+      services: {
+        ...merged.services,
+        items: servicesList.map((s) => ({
+          slug: s.slug,
+          number: s.number,
+          title: s.title,
+          short: s.short,
+          image: s.image,
+        })),
+      },
+      projects: {
+        ...merged.projects,
+        items: projectsList.map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          summary: p.summary,
+          cover: p.cover,
+        })),
+      },
+      insights: {
+        ...merged.insights,
+        items: insightsList.map((i) => ({
+          slug: i.slug,
+          title: i.title,
+          excerpt: i.excerpt,
+          image: i.image,
+        })),
+      },
+    };
   } catch {
     return DEFAULT_HOME_CONTENT;
   }

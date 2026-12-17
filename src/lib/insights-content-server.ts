@@ -3,11 +3,31 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getNewerHomeSectionItems } from "@/lib/home-legacy-overlay";
 import type { Insight } from "@/types";
 import { DEFAULT_INSIGHTS, mergeInsights, type InsightRow } from "./insights-content";
 
 const INSIGHT_COLUMNS =
   "slug, title, category, date, read_time, excerpt, image, body, sort_order, updated_at";
+
+function applyLegacyInsightOverlay(
+  rows: InsightRow[],
+  legacy: Awaited<ReturnType<typeof getNewerHomeSectionItems>>,
+): InsightRow[] {
+  if (!legacy) return rows;
+  return rows.map((row) => {
+    const match = legacy.bySlug.get(row.slug);
+    if (!match) return row;
+    const rowTime = row.updated_at ? Date.parse(row.updated_at) : 0;
+    if (rowTime >= legacy.updatedAt) return row;
+    return {
+      ...row,
+      title: typeof match.title === "string" ? match.title : row.title,
+      excerpt: typeof match.excerpt === "string" ? match.excerpt : row.excerpt,
+      image: typeof match.image === "string" ? match.image : row.image,
+    };
+  });
+}
 
 /**
  * Public cached loader for all insights. Uses anonymous Supabase reads so it
@@ -28,16 +48,19 @@ export async function getInsightsContent(): Promise<Insight[]> {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data, error } = await supabase
-      .from("insights")
-      .select(INSIGHT_COLUMNS)
-      .order("sort_order", { ascending: true });
+    const [{ data, error }, legacy] = await Promise.all([
+      supabase
+        .from("insights")
+        .select(INSIGHT_COLUMNS)
+        .order("sort_order", { ascending: true }),
+      getNewerHomeSectionItems(supabase, "insights"),
+    ]);
 
     if (error || !data) {
       return DEFAULT_INSIGHTS;
     }
 
-    return mergeInsights(data as InsightRow[]);
+    return mergeInsights(applyLegacyInsightOverlay(data as InsightRow[], legacy));
   } catch {
     return DEFAULT_INSIGHTS;
   }
@@ -67,10 +90,13 @@ export async function getInsightsForAdmin(): Promise<{
     };
   }
 
-  const { data, error } = await supabase
-    .from("insights")
-    .select(INSIGHT_COLUMNS)
-    .order("sort_order", { ascending: true });
+  const [{ data, error }, legacy] = await Promise.all([
+    supabase
+      .from("insights")
+      .select(INSIGHT_COLUMNS)
+      .order("sort_order", { ascending: true }),
+    getNewerHomeSectionItems(supabase, "insights"),
+  ]);
 
   if (error) {
     return {
@@ -81,7 +107,7 @@ export async function getInsightsForAdmin(): Promise<{
   }
 
   return {
-    insights: mergeInsights((data ?? []) as InsightRow[]),
+    insights: mergeInsights(applyLegacyInsightOverlay((data ?? []) as InsightRow[], legacy)),
     tableReady: true,
     errorMessage: null,
   };

@@ -188,7 +188,7 @@ export function AboutEditor({
     return next;
   };
 
-  const persistSection = async (key: AboutSectionKey, snapshot: AboutPageContent) => {
+  const persistSection = async (key: AboutSectionKey, snapshot: AboutPageContent): Promise<boolean> => {
     setStatusMap((prev) => ({
       ...prev,
       [key]: { saving: true, saved: false, error: null },
@@ -205,6 +205,7 @@ export function AboutEditor({
         error: res.ok ? null : (res.error ?? "Failed to save changes."),
       },
     }));
+    return res.ok;
   };
 
   const renderSectionFields = (key: AboutSectionKey) => {
@@ -270,7 +271,8 @@ export function AboutEditor({
                     ...prev,
                     hero: { ...prev.hero, backdropPhoto: url },
                   }));
-                  await persistSection("hero", next);
+                  const ok = await persistSection("hero", next);
+                  if (!ok) throw new Error("Failed to save photo to database.");
                 }}
               />
               <AboutPhotoField
@@ -283,7 +285,8 @@ export function AboutEditor({
                     ...prev,
                     hero: { ...prev.hero, insetPhoto: url },
                   }));
-                  await persistSection("hero", next);
+                  const ok = await persistSection("hero", next);
+                  if (!ok) throw new Error("Failed to save photo to database.");
                 }}
               />
             </div>
@@ -380,7 +383,8 @@ export function AboutEditor({
                     ...prev,
                     philosophy: { ...prev.philosophy, primaryPhoto: url },
                   }));
-                  await persistSection("philosophy", next);
+                  const ok = await persistSection("philosophy", next);
+                  if (!ok) throw new Error("Failed to save photo to database.");
                 }}
               />
               <AboutPhotoField
@@ -393,7 +397,8 @@ export function AboutEditor({
                     ...prev,
                     philosophy: { ...prev.philosophy, secondaryPhoto: url },
                   }));
-                  await persistSection("philosophy", next);
+                  const ok = await persistSection("philosophy", next);
+                  if (!ok) throw new Error("Failed to save photo to database.");
                 }}
               />
             </div>
@@ -533,7 +538,8 @@ export function AboutEditor({
                           stages[idx] = { ...stages[idx], primaryImage: url };
                           return { ...prev, approach: { ...prev.approach, stages } };
                         });
-                        await persistSection("approach", next);
+                        const ok = await persistSection("approach", next);
+                        if (!ok) throw new Error("Failed to save stage photo to database.");
                       }}
                     />
                     <AboutPhotoField
@@ -547,7 +553,8 @@ export function AboutEditor({
                           stages[idx] = { ...stages[idx], secondaryImage: url };
                           return { ...prev, approach: { ...prev.approach, stages } };
                         });
-                        await persistSection("approach", next);
+                        const ok = await persistSection("approach", next);
+                        if (!ok) throw new Error("Failed to save stage photo to database.");
                       }}
                     />
                   </div>
@@ -651,7 +658,8 @@ export function AboutEditor({
                         pillars[idx] = { ...pillars[idx], image: url };
                         return { ...prev, commitment: { ...prev.commitment, pillars } };
                       });
-                      await persistSection("commitment", next);
+                      const ok = await persistSection("commitment", next);
+                      if (!ok) throw new Error("Failed to save pillar photo to database.");
                     }}
                   />
                 </div>
@@ -765,7 +773,8 @@ export function AboutEditor({
                     ...prev,
                     closing: { ...prev.closing, photo: url },
                   }));
-                  await persistSection("closing", next);
+                  const ok = await persistSection("closing", next);
+                  if (!ok) throw new Error("Failed to save closing photo to database.");
                 }}
               />
             </div>

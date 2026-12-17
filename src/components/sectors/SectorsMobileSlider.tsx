@@ -4,14 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { sectors } from "@/data/sectors";
+import { sectors as defaultSectors } from "@/data/sectors";
 import { MobileSnapSlider } from "@/components/ui/MobileSnapSlider";
+import type { Sector } from "@/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Mobile horizontal storytelling slider for the Sectors archive page.
  */
-export function SectorsMobileSlider() {
+export function SectorsMobileSlider({
+  sectors = defaultSectors,
+}: {
+  sectors?: Sector[];
+}) {
   const [active, setActive] = useState(0);
 
   return (
@@ -38,16 +43,18 @@ export function SectorsMobileSlider() {
             >
               <Link href={`/sectors/${s.slug}`} className="group block">
                 <div className="relative aspect-[4/4] w-full overflow-hidden bg-grey-light">
-                  <Image
-                    src={s.image}
-                    alt={s.title}
-                    fill
-                    sizes="88vw"
-                    className={cn(
-                      "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
-                      isActive ? "scale-100" : "scale-[1.04]",
-                    )}
-                  />
+                  {s.image && (
+                    <Image
+                      src={s.image}
+                      alt={s.title}
+                      fill
+                      sizes="88vw"
+                      className={cn(
+                        "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
+                        isActive ? "scale-100" : "scale-[1.04]",
+                      )}
+                    />
+                  )}
                   <span className="absolute top-3 left-3 rounded-lg bg-white/95 px-2.5 py-1 font-mono text-xs font-semibold text-navy">
                     0{i + 1} / 0{sectors.length}
                   </span>

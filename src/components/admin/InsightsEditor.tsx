@@ -84,10 +84,10 @@ export function InsightsEditor({
     return next;
   };
 
-  const persistInsight = async (slug: string, snapshot: Insight[]) => {
+  const persistInsight = async (slug: string, snapshot: Insight[]): Promise<boolean> => {
     const index = snapshot.findIndex((item) => item.slug === slug);
     const insight = snapshot[index];
-    if (!insight) return;
+    if (!insight) return false;
 
     setStatusMap((prev) => ({
       ...prev,
@@ -107,6 +107,7 @@ export function InsightsEditor({
         error: res.ok ? null : (res.error ?? "Failed to save article."),
       },
     }));
+    return res.ok;
   };
 
   return (
@@ -292,7 +293,8 @@ export function InsightsEditor({
                           ...prev,
                           image: url,
                         }));
-                        await persistInsight(article.slug, next);
+                        const ok = await persistInsight(article.slug, next);
+                        if (!ok) throw new Error("Failed to save article photo to database.");
                       }}
                     />
                   </div>

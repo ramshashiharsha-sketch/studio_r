@@ -3,11 +3,31 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getNewerHomeSectionItems } from "@/lib/home-legacy-overlay";
 import type { Service } from "@/types";
 import { DEFAULT_SERVICES, mergeServices, type ServiceRow } from "./services-content";
 
 const SERVICE_COLUMNS =
   "slug, number, title, short, description, image, capabilities, deliverables, delivery, sort_order, updated_at";
+
+function applyLegacyServiceOverlay(
+  rows: ServiceRow[],
+  legacy: Awaited<ReturnType<typeof getNewerHomeSectionItems>>,
+): ServiceRow[] {
+  if (!legacy) return rows;
+  return rows.map((row) => {
+    const match = legacy.bySlug.get(row.slug);
+    if (!match) return row;
+    const rowTime = row.updated_at ? Date.parse(row.updated_at) : 0;
+    if (rowTime >= legacy.updatedAt) return row;
+    return {
+      ...row,
+      title: typeof match.title === "string" ? match.title : row.title,
+      short: typeof match.short === "string" ? match.short : row.short,
+      image: typeof match.image === "string" ? match.image : row.image,
+    };
+  });
+}
 
 /**
  * Public cached loader for all services. Uses anonymous Supabase reads so it
@@ -28,16 +48,19 @@ export async function getServicesContent(): Promise<Service[]> {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data, error } = await supabase
-      .from("services")
-      .select(SERVICE_COLUMNS)
-      .order("sort_order", { ascending: true });
+    const [{ data, error }, legacy] = await Promise.all([
+      supabase
+        .from("services")
+        .select(SERVICE_COLUMNS)
+        .order("sort_order", { ascending: true }),
+      getNewerHomeSectionItems(supabase, "services"),
+    ]);
 
     if (error || !data) {
       return DEFAULT_SERVICES;
     }
 
-    return mergeServices(data as ServiceRow[]);
+    return mergeServices(applyLegacyServiceOverlay(data as ServiceRow[], legacy));
   } catch {
     return DEFAULT_SERVICES;
   }
@@ -67,10 +90,13 @@ export async function getServicesForAdmin(): Promise<{
     };
   }
 
-  const { data, error } = await supabase
-    .from("services")
-    .select(SERVICE_COLUMNS)
-    .order("sort_order", { ascending: true });
+  const [{ data, error }, legacy] = await Promise.all([
+    supabase
+      .from("services")
+      .select(SERVICE_COLUMNS)
+      .order("sort_order", { ascending: true }),
+    getNewerHomeSectionItems(supabase, "services"),
+  ]);
 
   if (error) {
     return {
@@ -81,7 +107,7 @@ export async function getServicesForAdmin(): Promise<{
   }
 
   return {
-    services: mergeServices((data ?? []) as ServiceRow[]),
+    services: mergeServices(applyLegacyServiceOverlay((data ?? []) as ServiceRow[], legacy)),
     tableReady: true,
     errorMessage: null,
   };

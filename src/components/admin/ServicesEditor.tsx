@@ -82,10 +82,10 @@ export function ServicesEditor({
     return next;
   };
 
-  const persistService = async (slug: string, snapshot: Service[]) => {
+  const persistService = async (slug: string, snapshot: Service[]): Promise<boolean> => {
     const index = snapshot.findIndex((item) => item.slug === slug);
     const service = snapshot[index];
-    if (!service) return;
+    if (!service) return false;
 
     setStatusMap((prev) => ({
       ...prev,
@@ -105,6 +105,7 @@ export function ServicesEditor({
         error: res.ok ? null : (res.error ?? "Failed to save service."),
       },
     }));
+    return res.ok;
   };
 
   return (
@@ -243,7 +244,8 @@ export function ServicesEditor({
                           ...prev,
                           image: url,
                         }));
-                        await persistService(service.slug, next);
+                        const ok = await persistService(service.slug, next);
+                        if (!ok) throw new Error("Failed to save service photo to database.");
                       }}
                     />
                   </div>

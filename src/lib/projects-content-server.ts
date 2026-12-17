@@ -3,11 +3,31 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getNewerHomeSectionItems } from "@/lib/home-legacy-overlay";
 import type { Project } from "@/types";
 import { DEFAULT_PROJECTS, mergeProjects, type ProjectRow } from "./projects-content";
 
 const PROJECT_COLUMNS =
   "slug, title, category, location, year, area, sample, summary, description, scope, approach, execution, challenges, cover, gallery, sort_order, updated_at";
+
+function applyLegacyProjectOverlay(
+  rows: ProjectRow[],
+  legacy: Awaited<ReturnType<typeof getNewerHomeSectionItems>>,
+): ProjectRow[] {
+  if (!legacy) return rows;
+  return rows.map((row) => {
+    const match = legacy.bySlug.get(row.slug);
+    if (!match) return row;
+    const rowTime = row.updated_at ? Date.parse(row.updated_at) : 0;
+    if (rowTime >= legacy.updatedAt) return row;
+    return {
+      ...row,
+      title: typeof match.title === "string" ? match.title : row.title,
+      summary: typeof match.summary === "string" ? match.summary : row.summary,
+      cover: typeof match.cover === "string" ? match.cover : row.cover,
+    };
+  });
+}
 
 /**
  * Public cached loader for all projects. Uses anonymous Supabase reads so it
@@ -28,16 +48,19 @@ export async function getProjectsContent(): Promise<Project[]> {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data, error } = await supabase
-      .from("projects")
-      .select(PROJECT_COLUMNS)
-      .order("sort_order", { ascending: true });
+    const [{ data, error }, legacy] = await Promise.all([
+      supabase
+        .from("projects")
+        .select(PROJECT_COLUMNS)
+        .order("sort_order", { ascending: true }),
+      getNewerHomeSectionItems(supabase, "projects"),
+    ]);
 
     if (error || !data) {
       return DEFAULT_PROJECTS;
     }
 
-    return mergeProjects(data as ProjectRow[]);
+    return mergeProjects(applyLegacyProjectOverlay(data as ProjectRow[], legacy));
   } catch {
     return DEFAULT_PROJECTS;
   }
@@ -67,10 +90,13 @@ export async function getProjectsForAdmin(): Promise<{
     };
   }
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select(PROJECT_COLUMNS)
-    .order("sort_order", { ascending: true });
+  const [{ data, error }, legacy] = await Promise.all([
+    supabase
+      .from("projects")
+      .select(PROJECT_COLUMNS)
+      .order("sort_order", { ascending: true }),
+    getNewerHomeSectionItems(supabase, "projects"),
+  ]);
 
   if (error) {
     return {
@@ -81,7 +107,7 @@ export async function getProjectsForAdmin(): Promise<{
   }
 
   return {
-    projects: mergeProjects((data ?? []) as ProjectRow[]),
+    projects: mergeProjects(applyLegacyProjectOverlay((data ?? []) as ProjectRow[], legacy)),
     tableReady: true,
     errorMessage: null,
   };

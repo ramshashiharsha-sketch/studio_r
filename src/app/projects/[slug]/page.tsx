@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { projects as defaultProjects } from "@/data/projects";
 import { getProjectBySlug, getProjectsContent } from "@/lib/projects-content-server";
-import { getSector } from "@/data/sectors";
+import { getSectorsContent } from "@/lib/sectors-content-server";
 import { PageHero } from "@/components/layout/PageHero";
 import { ChapterEyebrow, EditorialCursor } from "@/components/home/EditorialPrimitives";
 import { RevealText } from "@/components/animations/RevealText";
@@ -34,10 +34,13 @@ const GALLERY = [
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
-  const projectsList = await getProjectsContent();
+  const [projectsList, sectorsList] = await Promise.all([
+    getProjectsContent(),
+    getSectorsContent(),
+  ]);
   const p = projectsList.find((item) => item.slug === slug);
   if (!p) notFound();
-  const sector = getSector(p.category);
+  const sector = sectorsList.find((s) => s.slug === p.category);
   const related = projectsList
     .filter((x) => x.slug !== p.slug)
     .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))

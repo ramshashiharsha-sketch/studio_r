@@ -1,6 +1,7 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ChapterEyebrow, EditorialLink } from "@/components/home/EditorialPrimitives";
 import { site } from "@/data/site";
 import { whatsappLink } from "@/lib/utils";
@@ -19,13 +20,15 @@ export function FinalCTA({
   return (
     <section className="relative overflow-hidden bg-navy-tint py-20 text-text lg:py-28" aria-labelledby="cta-title">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover opacity-[0.1]"
-        />
+        {image && (
+          <Image
+            src={image}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover opacity-[0.1]"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-navy-tint via-navy-tint/85 to-navy-tint" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy-tint/95 via-navy-tint/75 to-white/70" />
       </div>
@@ -85,7 +88,7 @@ export function FinalCTA({
                     className="group flex items-center justify-between py-3.5 text-navy-deep transition-colors hover:text-navy"
                   >
                     <span className="inline-flex items-center gap-3">
-                      <MessageCircle className="size-4 text-navy" />
+                      <WhatsAppIcon className="size-4 text-[#25D366]" />
                       WhatsApp Studio Desk
                     </span>
                     <ArrowUpRight className="size-3.5 opacity-55 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

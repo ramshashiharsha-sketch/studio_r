@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Phone, X } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { mainNav, secondaryNav, site } from "@/data/site";
@@ -198,7 +199,7 @@ export function Header({ pathname }: { pathname: string | null }) {
                     rel="noreferrer"
                     className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-grey-border bg-white font-semibold text-navy"
                   >
-                    WhatsApp
+                    <WhatsAppIcon className="size-4 text-[#25D366]" /> WhatsApp
                   </a>
                 </div>
               </div>

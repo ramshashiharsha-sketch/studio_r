@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { PageHero } from "@/components/layout/PageHero";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { ChapterEyebrow, EditorialCursor } from "@/components/home/EditorialPrimitives";
@@ -95,7 +96,7 @@ export default async function ContactPage() {
                 rel="noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl border border-navy/25 bg-white px-6 py-3 text-[0.95rem] font-semibold text-navy-deep transition-colors hover:border-navy hover:bg-navy-tint/40"
               >
-                <MessageCircle className="size-4 text-navy" strokeWidth={1.6} /> WhatsApp{" "}
+                <WhatsAppIcon className="size-4 text-[#25D366]" /> WhatsApp{" "}
                 <ArrowUpRight className="size-3.5" />
               </a>
             </div>

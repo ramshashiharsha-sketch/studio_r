@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Loader2, Save } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Loader2, Save } from "lucide-react";
 import { saveHomeSectionAction } from "@/app/admin/dashboard/home-actions";
 import { HomePhotoField } from "@/components/admin/HomePhotoField";
 import { HomeVideoField } from "@/components/admin/HomeVideoField";
@@ -37,19 +38,19 @@ const SECTION_META: { key: HomeSectionKey; index: string; label: string; subtitl
     key: "sectors",
     index: "03",
     label: "Spaces & Sectors",
-    subtitle: "Section heading and each sector's title, description, and photo",
+    subtitle: "Section heading and each sector's title, description, and photo (powers both Home and Sectors pages)",
   },
   {
     key: "services",
     index: "04",
     label: "Interior Design Services",
-    subtitle: "Section heading and each service's title, description, and photo",
+    subtitle: "Section heading (individual services & photos are managed in the Services section)",
   },
   {
     key: "projects",
     index: "05",
     label: "Selected Project Gallery",
-    subtitle: "Section heading, archive card copy, and each project's title, summary, and cover photo",
+    subtitle: "Section heading and archive card copy (individual projects & photos are managed in the Projects section)",
   },
   {
     key: "craft",
@@ -61,7 +62,7 @@ const SECTION_META: { key: HomeSectionKey; index: string; label: string; subtitl
     key: "insights",
     index: "07",
     label: "Insights & Notes",
-    subtitle: "Section heading, journal note, and featured insight titles, excerpts, and photos",
+    subtitle: "Section heading and journal note (individual articles & photos are managed in the Insights section)",
   },
   {
     key: "contact",
@@ -141,7 +142,7 @@ export function HomePageEditor({
     return next;
   };
 
-  const persistSection = async (key: HomeSectionKey, snapshot: HomePageContent) => {
+  const persistSection = async (key: HomeSectionKey, snapshot: HomePageContent): Promise<boolean> => {
     setStatus(key, { saving: true, saved: false, error: null });
 
     let payload: {
@@ -244,10 +245,11 @@ export function HomePageEditor({
         saved: false,
         error: res.error ?? "Failed to save changes to Supabase.",
       });
-      return;
+      return false;
     }
 
     setStatus(key, { saving: false, saved: true, error: null });
+    return true;
   };
 
   const renderSectionFields = (key: HomeSectionKey) => {
@@ -302,12 +304,14 @@ export function HomePageEditor({
                 sectionKey="hero"
                 slotKey="background"
                 value={content.hero.photo}
+                hint="Shown while loading, or as the full hero background when no video is set."
                 onChange={async (url) => {
                   const next = applyUpdate("hero", (prev) => ({
                     ...prev,
                     hero: { ...prev.hero, photo: url },
                   }));
-                  await persistSection("hero", next);
+                  const ok = await persistSection("hero", next);
+                  if (!ok) throw new Error("Failed to save Hero photo to database.");
                 }}
               />
               <HomeVideoField
@@ -375,7 +379,8 @@ export function HomePageEditor({
                     ...prev,
                     about: { ...prev.about, primaryPhoto: url },
                   }));
-                  await persistSection("about", next);
+                  const ok = await persistSection("about", next);
+                  if (!ok) throw new Error("Failed to save photo to database.");
                 }}
               />
               <HomePhotoField
@@ -388,7 +393,8 @@ export function HomePageEditor({
                     ...prev,
                     about: { ...prev.about, secondaryPhoto: url },
                   }));
-                  await persistSection("about", next);
+                  const ok = await persistSection("about", next);
+                  if (!ok) throw new Error("Failed to save photo to database.");
                 }}
               />
             </div>
@@ -510,7 +516,8 @@ export function HomePageEditor({
                         items[idx] = { ...items[idx], image: url };
                         return { ...prev, sectors: { ...prev.sectors, items } };
                       });
-                      await persistSection("sectors", next);
+                      const ok = await persistSection("sectors", next);
+                      if (!ok) throw new Error("Failed to save sector photo to database.");
                     }}
                   />
                 </div>
@@ -530,55 +537,22 @@ export function HomePageEditor({
               }
             />
 
-            <div className="grid gap-4 md:grid-cols-2">
-              {content.services.items.map((item, idx) => (
-                <div
-                  key={item.slug}
-                  className="space-y-4 rounded-xl border border-grey-border bg-grey-light/40 p-4"
-                >
-                  <p className="font-mono text-xs font-semibold text-navy">
-                    Service {item.number}
-                  </p>
-                  <TextField
-                    label="Heading"
-                    value={item.title}
-                    onChange={(val) =>
-                      setContent((prev) => {
-                        const items = [...prev.services.items];
-                        items[idx] = { ...items[idx], title: val };
-                        return { ...prev, services: { ...prev.services, items } };
-                      })
-                    }
-                  />
-                  <TextField
-                    label="Description"
-                    value={item.short}
-                    multiline
-                    rows={3}
-                    onChange={(val) =>
-                      setContent((prev) => {
-                        const items = [...prev.services.items];
-                        items[idx] = { ...items[idx], short: val };
-                        return { ...prev, services: { ...prev.services, items } };
-                      })
-                    }
-                  />
-                  <HomePhotoField
-                    label="Service Photo"
-                    sectionKey="services"
-                    slotKey={item.slug}
-                    value={item.image}
-                    onChange={async (url) => {
-                      const next = applyUpdate("services", (prev) => {
-                        const items = [...prev.services.items];
-                        items[idx] = { ...items[idx], image: url };
-                        return { ...prev, services: { ...prev.services, items } };
-                      });
-                      await persistSection("services", next);
-                    }}
-                  />
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-grey-border bg-grey-light/50 p-4">
+              <div>
+                <p className="text-xs font-semibold tracking-[0.04em] text-navy-deep uppercase">
+                  Single Source of Truth
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Service titles, descriptions, and photos are managed in one place and shown on both the Homepage and Services pages.
+                </p>
+              </div>
+              <Link
+                href="/admin/dashboard/services"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-navy/25 bg-white px-3.5 py-2 text-xs font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+              >
+                <span>Edit Services</span>
+                <ArrowUpRight className="size-3.5" />
+              </Link>
             </div>
           </div>
         );
@@ -617,55 +591,22 @@ export function HomePageEditor({
               />
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              {content.projects.items.map((item, idx) => (
-                <div
-                  key={item.slug}
-                  className="space-y-4 rounded-xl border border-grey-border bg-grey-light/40 p-4"
-                >
-                  <p className="font-mono text-xs font-semibold text-navy">
-                    Project {String(idx + 1).padStart(2, "0")}
-                  </p>
-                  <TextField
-                    label="Heading"
-                    value={item.title}
-                    onChange={(val) =>
-                      setContent((prev) => {
-                        const items = [...prev.projects.items];
-                        items[idx] = { ...items[idx], title: val };
-                        return { ...prev, projects: { ...prev.projects, items } };
-                      })
-                    }
-                  />
-                  <TextField
-                    label="Description"
-                    value={item.summary}
-                    multiline
-                    rows={3}
-                    onChange={(val) =>
-                      setContent((prev) => {
-                        const items = [...prev.projects.items];
-                        items[idx] = { ...items[idx], summary: val };
-                        return { ...prev, projects: { ...prev.projects, items } };
-                      })
-                    }
-                  />
-                  <HomePhotoField
-                    label="Cover Photo"
-                    sectionKey="projects"
-                    slotKey={item.slug}
-                    value={item.cover}
-                    onChange={async (url) => {
-                      const next = applyUpdate("projects", (prev) => {
-                        const items = [...prev.projects.items];
-                        items[idx] = { ...items[idx], cover: url };
-                        return { ...prev, projects: { ...prev.projects, items } };
-                      });
-                      await persistSection("projects", next);
-                    }}
-                  />
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-grey-border bg-grey-light/50 p-4">
+              <div>
+                <p className="text-xs font-semibold tracking-[0.04em] text-navy-deep uppercase">
+                  Single Source of Truth
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Project titles, summaries, cover photos, and galleries are managed in one place and shown on both the Homepage and Projects pages.
+                </p>
+              </div>
+              <Link
+                href="/admin/dashboard/projects"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-navy/25 bg-white px-3.5 py-2 text-xs font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+              >
+                <span>Edit Projects</span>
+                <ArrowUpRight className="size-3.5" />
+              </Link>
             </div>
           </div>
         );
@@ -736,7 +677,8 @@ export function HomePageEditor({
                         items[idx] = { ...items[idx], image: url };
                         return { ...prev, craft: { ...prev.craft, items } };
                       });
-                      await persistSection("craft", next);
+                      const ok = await persistSection("craft", next);
+                      if (!ok) throw new Error("Failed to save craft photo to database.");
                     }}
                   />
                 </div>
@@ -773,57 +715,22 @@ export function HomePageEditor({
               />
             </div>
 
-            <div className="grid gap-4 md:grid-cols-3">
-              {content.insights.items.map((item, idx) => (
-                <div
-                  key={item.slug}
-                  className="space-y-4 rounded-xl border border-grey-border bg-grey-light/40 p-4"
-                >
-                  <p className="font-mono text-xs font-semibold text-navy">
-                    Article {String(idx + 1).padStart(2, "0")}
-                  </p>
-                  <TextField
-                    label="Heading"
-                    value={item.title}
-                    multiline
-                    rows={2}
-                    onChange={(val) =>
-                      setContent((prev) => {
-                        const items = [...prev.insights.items];
-                        items[idx] = { ...items[idx], title: val };
-                        return { ...prev, insights: { ...prev.insights, items } };
-                      })
-                    }
-                  />
-                  <TextField
-                    label="Description"
-                    value={item.excerpt}
-                    multiline
-                    rows={3}
-                    onChange={(val) =>
-                      setContent((prev) => {
-                        const items = [...prev.insights.items];
-                        items[idx] = { ...items[idx], excerpt: val };
-                        return { ...prev, insights: { ...prev.insights, items } };
-                      })
-                    }
-                  />
-                  <HomePhotoField
-                    label="Article Photo"
-                    sectionKey="insights"
-                    slotKey={item.slug}
-                    value={item.image}
-                    onChange={async (url) => {
-                      const next = applyUpdate("insights", (prev) => {
-                        const items = [...prev.insights.items];
-                        items[idx] = { ...items[idx], image: url };
-                        return { ...prev, insights: { ...prev.insights, items } };
-                      });
-                      await persistSection("insights", next);
-                    }}
-                  />
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-grey-border bg-grey-light/50 p-4">
+              <div>
+                <p className="text-xs font-semibold tracking-[0.04em] text-navy-deep uppercase">
+                  Single Source of Truth
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Article titles, excerpts, body copy, and cover photos are managed in one place and shown on both the Homepage and Insights pages.
+                </p>
+              </div>
+              <Link
+                href="/admin/dashboard/insights"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-navy/25 bg-white px-3.5 py-2 text-xs font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+              >
+                <span>Edit Insights</span>
+                <ArrowUpRight className="size-3.5" />
+              </Link>
             </div>
           </div>
         );
@@ -864,7 +771,8 @@ export function HomePageEditor({
                     ...prev,
                     contact: { ...prev.contact, photo: url },
                   }));
-                  await persistSection("contact", next);
+                  const ok = await persistSection("contact", next);
+                  if (!ok) throw new Error("Failed to save contact photo to database.");
                 }}
               />
             </div>

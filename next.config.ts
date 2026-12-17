@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     ? { output: "export", trailingSlash: true, images: { unoptimized: true } }
     : {
         images: {
+          // Allow NAT64 / split-horizon DNS IPv6 addresses (e.g. 64:ff9b::/96) when optimizing Supabase Storage images.
+          dangerouslyAllowLocalIP: true,
           remotePatterns: [
             {
               protocol: "https",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { sectors } from "@/data/sectors";
+import { getSectorsContent } from "@/lib/sectors-content-server";
 import { PageHero } from "@/components/layout/PageHero";
 import { RevealImage } from "@/components/animations/RevealImage";
 import { RevealText } from "@/components/animations/RevealText";
@@ -49,7 +49,9 @@ const SECTOR_COMPOSITIONS = [
   },
 ];
 
-export default function SectorsPage() {
+export default async function SectorsPage() {
+  const sectorsList = await getSectorsContent();
+
   return (
     <div data-editorial-root>
       <EditorialCursor />
@@ -66,12 +68,12 @@ export default function SectorsPage() {
         crumbs={[{ label: "Sectors" }]}
       />
       <section className="bg-grey-light pt-8 pb-24 lg:pb-36">
-        <SectorsMobileSlider />
+        <SectorsMobileSlider sectors={sectorsList} />
         <div className="wrap hidden flex-col gap-24 md:flex lg:gap-32">
-          {sectors.map((s, i) => {
+          {sectorsList.map((s, i) => {
             const comp = SECTOR_COMPOSITIONS[i % SECTOR_COMPOSITIONS.length];
             const indexNum = String(i + 1).padStart(2, "0");
-            const totalNum = String(sectors.length).padStart(2, "0");
+            const totalNum = String(sectorsList.length).padStart(2, "0");
 
             return (
               <article
@@ -83,14 +85,18 @@ export default function SectorsPage() {
                   data-cursor="Explore"
                   className={cn("group block overflow-hidden rounded-2xl", comp.imgCol)}
                 >
-                  <RevealImage
-                    src={s.image}
-                    alt={s.title}
-                    from={comp.from}
-                    className={comp.aspect}
-                    imgClassName="transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
-                    sizes="(min-width:1024px) 58vw, 100vw"
-                  />
+                  {s.image ? (
+                    <RevealImage
+                      src={s.image}
+                      alt={s.title}
+                      from={comp.from}
+                      className={comp.aspect}
+                      imgClassName="transition-transform duration-[1100ms] ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
+                      sizes="(min-width:1024px) 58vw, 100vw"
+                    />
+                  ) : (
+                    <div className={cn("w-full rounded-2xl bg-white", comp.aspect)} />
+                  )}
                 </Link>
 
                 <div className={cn("flex flex-col", comp.copyCol)}>

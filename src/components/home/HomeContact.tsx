@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { site } from "@/data/site";
 import { gsap, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { RevealText } from "@/components/animations/RevealText";
@@ -169,7 +170,7 @@ export function HomeContact({
                 data-cursor="Chat"
                 className="group flex items-start gap-3 text-navy-deep transition-colors hover:text-navy"
               >
-                <MessageCircle className="mt-0.5 size-4 shrink-0 text-navy" />
+                <WhatsAppIcon className="mt-0.5 size-4 text-[#25D366]" />
                 <div>
                   <span className="block text-xs font-semibold text-muted">WhatsApp</span>
                   <span className="mt-1 inline-flex items-center gap-1 text-sm font-medium">
@@ -266,7 +267,7 @@ export function HomeContact({
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 px-4 py-3.5 text-xs font-semibold text-white transition-colors hover:border-white hover:bg-white/10"
                 >
-                  <MessageCircle className="size-4 text-slate-light" />
+                  <WhatsAppIcon className="size-4 text-[#25D366]" />
                   <span>WhatsApp</span>
                 </a>
               </div>

@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Loader2, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, Mail } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import {
   BUDGETS,
   emptyEnquiry,
@@ -424,7 +425,7 @@ function ResultPanel({
           rel="noreferrer"
           className="inline-flex min-h-12 items-center gap-3 rounded-xl border border-navy/25 bg-white px-6 py-3 text-[0.95rem] font-semibold text-navy-deep hover:border-navy"
         >
-          <MessageCircle className="size-4 text-navy" /> Send on WhatsApp
+          <WhatsAppIcon className="size-4 text-[#25D366]" /> Send on WhatsApp
         </a>
         <button type="button" onClick={onReset} className="min-h-12 px-4 py-3 eyebrow text-muted hover:text-navy">
           Start again

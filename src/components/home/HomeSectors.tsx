@@ -232,6 +232,7 @@ export function HomeSectors({
                         alt={sector.title}
                         fill
                         sizes="88vw"
+                        unoptimized={sector.image.startsWith("http")}
                         className={cn(
                           "grade object-cover transition-transform duration-700 ease-[var(--ease-out-soft)]",
                           isActive ? "scale-100" : "scale-[1.04]",

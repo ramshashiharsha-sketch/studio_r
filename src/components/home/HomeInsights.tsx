@@ -19,18 +19,19 @@ export function HomeInsights({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [mobileActive, setMobileActive] = useState(0);
-  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
-  const displayInsights = insights.map((post) => {
-    const override = itemsBySlug.get(post.slug);
-    return override
-      ? {
-          ...post,
-          title: override.title,
-          excerpt: override.excerpt,
-          image: override.image,
-        }
-      : post;
-  });
+  const staticBySlug = new Map(insights.map((post) => [post.slug, post]));
+  const displayInsights =
+    content.items.length > 0
+      ? content.items.map((item) => ({
+          ...(staticBySlug.get(item.slug) ?? {
+            category: "Studio Notes",
+            date: new Date().toISOString().slice(0, 10),
+            readTime: "4 min read",
+            body: [],
+          }),
+          ...item,
+        }))
+      : insights;
   const [featured, ...supporting] = displayInsights;
 
   useGSAP(

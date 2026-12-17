@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { getSector, sectors } from "@/data/sectors";
-import { services } from "@/data/services";
-import { projects } from "@/data/projects";
+import { sectors as defaultSectors } from "@/data/sectors";
+import { getProjectsContent } from "@/lib/projects-content-server";
+import { getSectorBySlug, getSectorsContent } from "@/lib/sectors-content-server";
+import { getServicesContent } from "@/lib/services-content-server";
 import { PageHero } from "@/components/layout/PageHero";
 import { ChapterEyebrow, EditorialCursor } from "@/components/home/EditorialPrimitives";
 import { RevealText } from "@/components/animations/RevealText";
@@ -15,19 +16,24 @@ import { FinalCTA } from "@/components/home/FinalCTA";
 type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return sectors.map((s) => ({ slug: s.slug }));
+  return defaultSectors.map((s) => ({ slug: s.slug }));
 }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const s = getSector((await params).slug);
+  const s = await getSectorBySlug((await params).slug);
   return s ? { title: `${s.title} Interiors`, description: s.description } : {};
 }
 
 export default async function SectorPage({ params }: Params) {
   const { slug } = await params;
-  const s = getSector(slug);
+  const [sectorsList, services, projects] = await Promise.all([
+    getSectorsContent(),
+    getServicesContent(),
+    getProjectsContent(),
+  ]);
+  const s = sectorsList.find((item) => item.slug === slug);
   if (!s) notFound();
   const work = projects.filter((p) => p.category === s.slug);
-  const others = sectors.filter((x) => x.slug !== s.slug);
+  const others = sectorsList.filter((x) => x.slug !== s.slug);
 
   return (
     <div data-editorial-root>
@@ -148,7 +154,7 @@ export default async function SectorPage({ params }: Params) {
           ))}
         </div>
       </section>
-      <FinalCTA image={s.image} />
+      <FinalCTA image={s.image || undefined} />
     </div>
   );
 }

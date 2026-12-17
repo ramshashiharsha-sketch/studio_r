@@ -16,8 +16,10 @@ import { cn } from "@/lib/utils";
 
 export function HomeProjects({
   content = DEFAULT_HOME_CONTENT.projects,
+  sectorsList = DEFAULT_HOME_CONTENT.sectors.items,
 }: {
   content?: ProjectsContent;
+  sectorsList?: { slug: string; title: string }[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -26,18 +28,28 @@ export function HomeProjects({
   const [mobileActive, setMobileActive] = useState(0);
   const reducedMotion = useReducedMotion();
 
-  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
-  const displayProjects = projects.map((project) => {
-    const override = itemsBySlug.get(project.slug);
-    return override
-      ? {
-          ...project,
-          title: override.title,
-          summary: override.summary,
-          cover: override.cover,
-        }
-      : project;
-  });
+  const staticBySlug = new Map(projects.map((project) => [project.slug, project]));
+  const sectorTitleBySlug = new Map(sectorsList.map((s) => [s.slug, s.title]));
+  const resolveSectorTitle = (slug: string) => sectorTitleBySlug.get(slug) ?? getSector(slug)?.title;
+  const displayProjects =
+    content.items.length > 0
+      ? content.items.map((item) => ({
+          ...(staticBySlug.get(item.slug) ?? {
+            category: "residential-spaces" as const,
+            location: "",
+            year: "",
+            area: "",
+            sample: false,
+            description: item.summary,
+            scope: [],
+            approach: "",
+            execution: "",
+            challenges: "",
+            gallery: [],
+          }),
+          ...item,
+        }))
+      : projects;
 
   const total = displayProjects.length;
   const hasSampleOnly = displayProjects.every((p) => p.sample);
@@ -167,7 +179,7 @@ export function HomeProjects({
             className="flex items-stretch gap-8 pl-[max(2.5rem,calc((100vw-82rem)/2+2.5rem))] pr-16 will-change-transform"
           >
             {displayProjects.map((project, idx) => {
-              const sectorTitle = getSector(project.category)?.title ?? project.category;
+              const sectorTitle = resolveSectorTitle(project.category) ?? project.category;
               const num = String(idx + 1).padStart(2, "0");
 
               return (
@@ -331,7 +343,7 @@ export function HomeProjects({
           className="mt-8"
         >
           {displayProjects.map((project, idx) => {
-            const sectorTitle = getSector(project.category)?.title ?? project.category;
+            const sectorTitle = resolveSectorTitle(project.category) ?? project.category;
             const isActive = idx === mobileActive;
             return (
               <article

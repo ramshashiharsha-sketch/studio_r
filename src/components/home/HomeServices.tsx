@@ -22,18 +22,19 @@ export function HomeServices({
   const [activeIdx, setActiveIdx] = useState(0);
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
-  const itemsBySlug = new Map(content.items.map((item) => [item.slug, item]));
-  const displayServices = services.map((service) => {
-    const override = itemsBySlug.get(service.slug);
-    return override
-      ? {
-          ...service,
-          title: override.title,
-          short: override.short,
-          image: override.image,
-        }
-      : service;
-  });
+  const staticBySlug = new Map(services.map((service) => [service.slug, service]));
+  const displayServices =
+    content.items.length > 0
+      ? content.items.map((item) => ({
+          ...(staticBySlug.get(item.slug) ?? {
+            description: item.short,
+            capabilities: [],
+            deliverables: [],
+            delivery: "",
+          }),
+          ...item,
+        }))
+      : services;
   const activeService = displayServices[activeIdx] ?? displayServices[0];
 
   useGSAP(

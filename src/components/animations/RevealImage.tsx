@@ -123,6 +123,7 @@ export function RevealImage({
           fill
           sizes={sizes}
           preload={preload}
+          unoptimized={src.startsWith("http")}
           className={cn("grade object-cover", imgClassName)}
         />
       </div>

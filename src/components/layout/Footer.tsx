@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { Logo } from "@/components/ui/Logo";
 import { legalNav, mainNav, secondaryNav, site } from "@/data/site";
 import { services } from "@/data/services";
@@ -57,7 +58,7 @@ export function Footer() {
               rel="noreferrer"
               className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-navy px-5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-navy"
             >
-              <MessageCircle className="size-4" /> Chat on WhatsApp
+              <WhatsAppIcon className="size-4 text-[#25D366]" /> Chat on WhatsApp
             </a>
           </div>
 

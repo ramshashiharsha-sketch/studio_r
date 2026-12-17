@@ -14,7 +14,7 @@ export const site = {
   // TODO: replace with real contact details
   email: "hello@studio-r.example",
   phone: "+91 9553344833",
-  whatsapp: "+91 95533 44833",
+  whatsapp: "+91 9553344833",
   address: ["The Studio R — Home Interiors", "Address to be confirmed", "India"],
   hours: "Mon – Sat, 10:00 – 19:00 IST",
   social: [

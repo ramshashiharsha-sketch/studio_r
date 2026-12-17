@@ -76,7 +76,7 @@ export function ContactEditor({
     return next;
   };
 
-  const persistContact = async (snapshot: ContactPageContent) => {
+  const persistContact = async (snapshot: ContactPageContent): Promise<boolean> => {
     setSaving(true);
     setSaved(false);
     setError(null);
@@ -85,6 +85,7 @@ export function ContactEditor({
     setSaving(false);
     setSaved(res.ok);
     setError(res.ok ? null : (res.error ?? "Failed to save contact settings."));
+    return res.ok;
   };
 
   return (
@@ -150,7 +151,8 @@ export function ContactEditor({
               value={content.heroImage}
               onChange={async (url) => {
                 const next = applyUpdate((prev) => ({ ...prev, heroImage: url }));
-                await persistContact(next);
+                const ok = await persistContact(next);
+                if (!ok) throw new Error("Failed to save contact photo to database.");
               }}
             />
             <ContactPhotoField
@@ -159,7 +161,8 @@ export function ContactEditor({
               value={content.studioImage}
               onChange={async (url) => {
                 const next = applyUpdate((prev) => ({ ...prev, studioImage: url }));
-                await persistContact(next);
+                const ok = await persistContact(next);
+                if (!ok) throw new Error("Failed to save contact photo to database.");
               }}
             />
           </div>

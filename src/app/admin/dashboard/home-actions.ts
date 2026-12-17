@@ -1,15 +1,10 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { deleteAdminPhoto, extractBucketStoragePath, uploadAdminPhoto } from "@/lib/admin-media";
+import { syncHomeSectionToDetailTable } from "@/lib/admin-sync";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { HOME_MEDIA_BUCKET, type HomeSectionKey } from "@/lib/home-content";
-
-const ALLOWED_IMAGE_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "image/avif",
-]);
 
 const ALLOWED_VIDEO_TYPES = new Set([
   "video/mp4",
@@ -17,16 +12,7 @@ const ALLOWED_VIDEO_TYPES = new Set([
   "video/quicktime",
 ]);
 
-const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8 MB
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
-
-function extractStoragePath(url: string): string | null {
-  const marker = `/storage/v1/object/public/${HOME_MEDIA_BUCKET}/`;
-  const idx = url.indexOf(marker);
-  if (idx === -1) return null;
-  const raw = url.slice(idx + marker.length).split("?")[0];
-  return raw ? decodeURIComponent(raw) : null;
-}
 
 export async function saveHomeSectionAction(input: {
   sectionKey: HomeSectionKey;
@@ -52,8 +38,23 @@ export async function saveHomeSectionAction(input: {
     return { ok: false, error: error.message };
   }
 
+  if (
+    input.sectionKey === "services" ||
+    input.sectionKey === "projects" ||
+    input.sectionKey === "insights"
+  ) {
+    await syncHomeSectionToDetailTable({
+      supabase,
+      userId: user.id,
+      kind: input.sectionKey,
+      items: input.content.items,
+    });
+  }
+
   updateTag("home-content");
   revalidatePath("/");
+  revalidatePath("/sectors");
+  revalidatePath("/sectors/[slug]", "page");
   revalidatePath("/admin/dashboard");
 
   return { ok: true };
@@ -62,84 +63,22 @@ export async function saveHomeSectionAction(input: {
 export async function uploadHomePhotoAction(
   formData: FormData,
 ): Promise<{ ok: boolean; url?: string; error?: string }> {
-  const { supabase } = await requireAdmin();
-
-  const file = formData.get("file");
   const sectionKey = String(formData.get("sectionKey") ?? "general").replace(/[^a-z0-9-_]/gi, "");
   const slotKey = String(formData.get("slotKey") ?? "photo").replace(/[^a-z0-9-_]/gi, "");
   const previousUrl = String(formData.get("previousUrl") ?? "");
 
-  if (!(file instanceof File) || file.size === 0) {
-    return { ok: false, error: "Please select an image file to upload." };
-  }
-
-  const mimeType = file.type.toLowerCase();
-  if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
-    return {
-      ok: false,
-      error: "Unsupported file format. Please upload a JPG, PNG, WebP, or AVIF image.",
-    };
-  }
-
-  if (file.size > MAX_FILE_BYTES) {
-    return { ok: false, error: "Image must be 8 MB or smaller." };
-  }
-
-  const ext =
-    mimeType === "image/png"
-      ? "png"
-      : mimeType === "image/webp"
-        ? "webp"
-        : mimeType === "image/avif"
-          ? "avif"
-          : "jpg";
-
-  const objectPath = `${sectionKey}/${slotKey}-${Date.now()}.${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
-
-  const { error: uploadError } = await supabase.storage
-    .from(HOME_MEDIA_BUCKET)
-    .upload(objectPath, buffer, {
-      contentType: mimeType,
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-  if (uploadError) {
-    return { ok: false, error: uploadError.message };
-  }
-
-  const { data: publicData } = supabase.storage
-    .from(HOME_MEDIA_BUCKET)
-    .getPublicUrl(objectPath);
-
-  // Best-effort cleanup of the previous Supabase-hosted image when replacing.
-  if (previousUrl) {
-    const oldPath = extractStoragePath(previousUrl);
-    if (oldPath && oldPath !== objectPath) {
-      await supabase.storage.from(HOME_MEDIA_BUCKET).remove([oldPath]);
-    }
-  }
-
-  return { ok: true, url: publicData.publicUrl };
+  return uploadAdminPhoto({
+    bucket: HOME_MEDIA_BUCKET,
+    objectPrefix: `${sectionKey}/${slotKey}`,
+    file: formData.get("file"),
+    previousUrl,
+  });
 }
 
 export async function deleteHomePhotoAction(
   photoUrl: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  const { supabase } = await requireAdmin();
-
-  if (photoUrl) {
-    const objectPath = extractStoragePath(photoUrl);
-    if (objectPath) {
-      const { error } = await supabase.storage.from(HOME_MEDIA_BUCKET).remove([objectPath]);
-      if (error) {
-        return { ok: false, error: error.message };
-      }
-    }
-  }
-
-  return { ok: true };
+  return deleteAdminPhoto(HOME_MEDIA_BUCKET, photoUrl);
 }
 
 export async function uploadHomeVideoAction(
@@ -195,7 +134,7 @@ export async function uploadHomeVideoAction(
     .getPublicUrl(objectPath);
 
   if (previousUrl) {
-    const oldPath = extractStoragePath(previousUrl);
+    const oldPath = extractBucketStoragePath(previousUrl, HOME_MEDIA_BUCKET);
     if (oldPath && oldPath !== objectPath) {
       await supabase.storage.from(HOME_MEDIA_BUCKET).remove([oldPath]);
     }

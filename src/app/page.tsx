@@ -21,7 +21,7 @@ export default async function HomePage() {
         <HomeAbout content={homeContent.about} />
         <HomeSectors content={homeContent.sectors} />
         <HomeServices content={homeContent.services} />
-        <HomeProjects content={homeContent.projects} />
+        <HomeProjects content={homeContent.projects} sectorsList={homeContent.sectors.items} />
         <HomeCraft content={homeContent.craft} />
         <HomeInsights content={homeContent.insights} />
         <HomeContact content={homeContent.contact} />

@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { services as defaultServices } from "@/data/services";
+import { getProjectsContent } from "@/lib/projects-content-server";
 import { getServiceBySlug, getServicesContent } from "@/lib/services-content-server";
 import { processSteps } from "@/data/content";
-import { projects } from "@/data/projects";
 import { PageHero } from "@/components/layout/PageHero";
 import { RevealText } from "@/components/animations/RevealText";
 import { Stagger } from "@/components/animations/Stagger";
@@ -27,7 +27,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ServicePage({ params }: Params) {
   const { slug } = await params;
-  const servicesList = await getServicesContent();
+  const [servicesList, projects] = await Promise.all([
+    getServicesContent(),
+    getProjectsContent(),
+  ]);
   const s = servicesList.find((item) => item.slug === slug);
   if (!s) notFound();
   const idx = servicesList.findIndex((x) => x.slug === s.slug);
